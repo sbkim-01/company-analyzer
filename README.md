@@ -88,5 +88,5 @@ npm run build                 # dist/index.html 만들기
 | `tools/risk.mjs` | 주가 위험 계산, `data/risk.json`에 저장 |
 | `test/` | 검산 |
 
-작업은 `feat/`, `fix/`, `docs/`, `refactor/` 브랜치에서 하고, 테스트한 뒤 `main`에 합칩니다.
+작업 규칙과 계산 방식을 정한 이유는 [AGENTS.md](AGENTS.md)에 있습니다. 작업은 `feat/`, `fix/`, `docs/`, `refactor/` 브랜치에서 하고, 테스트한 뒤 `main`에 합칩니다.
 커밋 메시지는 `fix(calc): 한 줄 요약`처럼 [Conventional Commits](https://www.conventionalcommits.org/ko/) 형식에 한국어로 씁니다.
