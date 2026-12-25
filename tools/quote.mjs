@@ -20,4 +20,8 @@ export async function quote(ticker, kosdaq) {
   const [stock, index, stock5, index5] = await Promise.all([load(s), load(x), load(s, '5y', '1mo'), load(x, '5y', '1mo')]);
   return stock && { ...stock, beta1: index ? beta(stock.closes, index.closes, 5) : null, beta5: stock5 && index5 ? beta(stock5.closes, index5.closes, 1) : null };
 }
-export const lastPrice = async (ticker) => (await load(`${ticker}.KS`))?.price ?? null;
+/** 우선주 가격. 종목코드 끝자리가 5, 7이거나 나중에 발행한 것은 K다. */
+export async function prefQuote(ticker) {
+  for (const end of ['5', '7', 'K']) { const price = (await load(`${ticker.slice(0, 5)}${end}.KS`))?.price; if (price > 0) return price; }
+  return null;
+}

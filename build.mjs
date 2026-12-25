@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
-const MODULES = ['src/format.js', 'src/calc.js', 'src/model.js', 'src/charts.js', 'src/app.js'];
+const MODULES = ['src/format.js', 'src/calc.js', 'src/model.js', 'src/saved.js', 'src/charts.js', 'src/app.js'];
 
 // 모듈끼리의 import/export만 걷어낸다. 이름이 겹치면 문법 오류로 바로 드러난다.
 const strip = (code) => code
@@ -15,7 +15,7 @@ const strip = (code) => code
 
 const js = MODULES.map((m) => `// ---- ${m}\n${strip(read(m))}`).join('\n');
 if (/^\s*(import|export)\s/m.test(js)) throw new Error('걷어내지 못한 import/export가 남아 있습니다.');
-new vm.Script(`{const BUILTIN=[];${js}\n}`, { filename: 'bundle.js' }); // 이름 충돌 같은 문법 오류면 여기서 멈춘다
+new vm.Script(`{const BUILTIN=[],LEGACY={};${js}\n}`, { filename: 'bundle.js' }); // 이름 충돌 같은 문법 오류면 여기서 멈춘다
 // 첫 회사가 처음 열 때 보이는 회사. data/dart에는 tools/add.mjs로 불러온 회사가 쌓인다.
 const added = existsSync(join(root, 'data/dart')) ? readdirSync(join(root, 'data/dart')).filter((f) => f.endsWith('.json')).sort().map((f) => `data/dart/${f}`) : [];
 const COMPANIES = ['data/samsung.json', 'data/hynix.json', ...added];
@@ -25,7 +25,7 @@ const data = JSON.stringify(COMPANIES.map((p) => JSON.parse(read(p))).map((c) =>
 
 const html = read('src/index.html')
   .replace('/*__CSS__*/', () => read('src/style.css'))
-  .replace('/*__DATA__*/', () => `const BUILTIN = ${data};`)
+  .replace('/*__DATA__*/', () => `const BUILTIN = ${data};\nconst LEGACY = ${JSON.stringify(JSON.parse(read('data/legacy.json')))};`)
   .replace('/*__JS__*/', () => js.replace(/<\/script/gi, '<\\/script'));
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist/index.html'), html);

@@ -17,8 +17,8 @@ export function effectiveTax(y, statutory) {
 
 /** 영업/재무 재구성. 현금은 영업용·여유분을 나눌 공시 기준이 없어 전액 재무자산으로 본다. */
 export function restructure(y, statutory) {
-  const debt = add(y.shortTermBorrowings, y.currentPortionLTD, orZero(y.debentures), y.longTermBorrowings);
-  const financialAssets = has(y.cash) ? y.cash + orZero(y.shortTermInstruments) + orZero(y.shortTermFinancialAssets) : null;
+  const debt = add(y.shortTermBorrowings, y.currentPortionLTD, y.debentures, y.longTermBorrowings);
+  const financialAssets = add(y.cash, y.shortTermInstruments, y.shortTermFinancialAssets);
   const netDebt = sub(debt, financialAssets);
   const tax = effectiveTax(y, statutory);
   const nopat = mul(y.operatingProfit, 1 - tax.rate);
@@ -31,12 +31,11 @@ export function ratios(y, p, statutory) {
   const q = p ? restructure(p, statutory) : {};
   const av = (k) => avg(y[k], p?.[k]);
   const avgIC = avg(r.ic, q.ic), avgEquity = av('totalEquity'), avgND = avg(r.netDebt, q.netDebt);
-  const da = has(y.depreciation) ? y.depreciation + orZero(y.amortisation) : null;
-  const capexTotal = has(y.capex) ? y.capex + orZero(y.capexIntangible) : null;
+  const da = add(y.depreciation, y.amortisation), capexTotal = add(y.capex, y.capexIntangible);
   const fcf = sub(y.cfo, capexTotal);
-  // New CFO: 회계기준 CFO에서 이자·배당 수취와 이자 지급(세후)을 재무활동으로 옮긴다.
-  const newCfo = has(y.cfo, y.interestPaid, y.interestReceived)
-    ? y.cfo + (y.interestPaid - y.interestReceived - orZero(y.dividendsReceived)) * (1 - r.tax.rate) : null;
+  // New CFO: 회계기준 CFO에 들어 있는 이자·배당 수취와 이자 지급(세후)을 재무활동으로 옮긴다. 세 금액은 영업활동으로 분류된 것만 담는다.
+  const newCfo = has(y.cfo, y.interestPaid, y.interestReceived, y.dividendsReceived)
+    ? y.cfo + (y.interestPaid - y.interestReceived - y.dividendsReceived) * (1 - r.tax.rate) : null;
 
   const dio = mul(div(av('inventories'), y.cogs), 365);
   const dso = mul(div(av('receivables'), y.revenue), 365);
@@ -102,13 +101,13 @@ export function distress(y, marketCap) {
   return { x, z, zone: z == null ? null : z < 1.81 ? 'distress' : z <= 2.99 ? 'grey' : 'safe', k1 };
 }
 
-/** 손익분기점. fixedShare: 영업비용(매출원가+판관비) 중 고정비 비중 가정 */
-export function breakEven({ revenue, operatingCost, interest = 0, fixedShare }) {
+/** 손익분기점. operatingCost는 매출에서 영업이익을 뺀 금액, fixedShare는 그 가운데 고정비 비중 가정이다. 이자를 모르면 재무레버리지도를 내지 않는다. */
+export function breakEven({ revenue, operatingCost, interest, fixedShare }) {
   if (!has(revenue, operatingCost, fixedShare) || revenue <= 0) return null;
   const fixed = operatingCost * fixedShare, variable = operatingCost - fixed;
   const contribution = revenue - variable, cmr = contribution / revenue, ebit = contribution - fixed;
   const bep = cmr > 0 ? fixed / cmr : null;
-  const dol = ebit > 0 ? contribution / ebit : null, dfl = ebit > 0 && ebit > interest ? ebit / (ebit - interest) : null;
+  const dol = ebit > 0 ? contribution / ebit : null, dfl = ebit > 0 && has(interest) && ebit > interest ? ebit / (ebit - interest) : null;
   return { fixed, variable, contribution, cmr, ebit, bep, safety: bep == null ? null : 1 - bep / revenue, dol, dfl, dcl: mul(dol, dfl) };
 }
 
@@ -127,10 +126,10 @@ export const path = (from, to, n) => Array.from({ length: n }, (_, i) => (has(fr
 /**
  * 잉여현금흐름 할인. FCF = NOPAT + 상각비 − 자본지출 − 순운전자본 증가
  * a: { revenue, growth[], margin[], tax, da[], capex[], nwc, wacc, g, netDebt, minority, shares, fixedAssets } (da·capex·nwc는 매출 대비)
- * fixedAssets(유·무형자산 기초 잔액)를 주면 영구구간의 순투자를 '그때의 고정자산 × g'로 둔다. 자산이 g로 크는 데 꼭 필요한 만큼이다.
+ * 영구구간의 순투자는 '그때의 고정자산(유·무형자산) × g'다. 자산이 g로 크는 데 꼭 필요한 만큼이다. 고정자산을 모르면 다른 공식으로 바꾸지 않고 멈춘다.
  */
 export function dcf(a) {
-  if (!has(a.revenue, a.tax, a.nwc, a.wacc, a.g, a.netDebt, a.shares) || a.shares <= 0) return { error: '입력이 비어 있습니다.' };
+  if (!has(a.revenue, a.tax, a.nwc, a.wacc, a.g, a.netDebt, a.minority, a.shares, a.fixedAssets) || a.shares <= 0) return { error: '입력이 비어 있습니다.' };
   if (![...a.growth, ...a.margin, ...a.da, ...a.capex].every((v) => has(v))) return { error: '입력이 비어 있습니다.' };
   if (a.wacc <= a.g) return { error: '할인율이 영구성장률보다 커야 계산할 수 있습니다.' };
   const rows = [];
@@ -139,15 +138,16 @@ export function dcf(a) {
     const prev = rev; rev = prev * (1 + gr);
     const nopat = rev * a.margin[i] * (1 - a.tax), da = rev * a.da[i], capex = rev * a.capex[i], dNwc = (rev - prev) * a.nwc;
     const fcf = nopat + da - capex - dNwc, pv = fcf / (1 + a.wacc) ** (i + 1);
-    if (has(fixed)) fixed += capex - da;
+    fixed += capex - da;
     pvSum += pv; rows.push({ year: i + 1, revenue: rev, operatingProfit: rev * a.margin[i], nopat, da, capex, dNwc, fcf, pv });
   });
   // 영구구간은 마지막 해 매출을 g만큼 키우고 같은 구조로 다시 계산한다(운전자본 증가가 g에 맞게 바뀐다).
   const n = rows.length, tRev = rev * (1 + a.g);
-  const tNet = has(fixed) && fixed > 0 ? fixed * a.g : tRev * (a.capex[n - 1] - a.da[n - 1]);
+  if (fixed < 0) return { error: '투자가 상각비보다 적게 이어져 고정자산이 0 아래로 내려갑니다. 투자 비중을 올려 주세요.' };
+  const tNet = fixed * a.g;
   const tFcf = tRev * a.margin[n - 1] * (1 - a.tax) - tNet - (tRev - rev) * a.nwc;
   const tv = tFcf / (a.wacc - a.g), pvTv = tv / (1 + a.wacc) ** n;
-  const ev = pvSum + pvTv, equity = ev - a.netDebt - orZero(a.minority);
+  const ev = pvSum + pvTv, equity = ev - a.netDebt - a.minority;
   return { rows, pvSum, tFcf, tNet, tv, pvTv, ev, equity, perShare: (equity * 1e6) / a.shares, tvShare: ev > 0 ? pvTv / ev : null };
 }
 
@@ -171,12 +171,12 @@ export function rim({ bookValue, roe, payout, ke, shares }) {
   return { rows, value, perShare: (value * 1e6) / shares };
 }
 
-/** 시가총액(백만원)과 배수. 자기주식은 뺀 유통주식수를 쓴다. */
+/** 시가총액(백만원)과 배수. 자기주식은 뺀 유통주식수를 쓴다. 우선주가 있는데 가격이 없으면 보통주만 세고 prefMissing으로 알린다. */
 export function multiples({ price, prefPrice, common, pref, earnings, book, revenue, ebitda, netDebt, minority }) {
-  const marketCap = has(price, common) ? (price * common + orZero(prefPrice) * orZero(pref)) / 1e6 : null;
-  const ev = has(marketCap, netDebt) ? marketCap + netDebt + orZero(minority) : null;
+  const marketCap = has(price, common, pref) ? (price * common + orZero(prefPrice) * pref) / 1e6 : null;
+  const ev = has(marketCap, netDebt) ? add(marketCap, netDebt, minority) : null;
   const pos = (a, b) => (b > 0 ? div(a, b) : null);
-  return { marketCap, ev, per: pos(marketCap, earnings), pbr: pos(marketCap, book), psr: pos(marketCap, revenue), evEbitda: pos(ev, ebitda) };
+  return { marketCap, prefMissing: pref > 0 && !has(prefPrice), ev, per: pos(marketCap, earnings), pbr: pos(marketCap, book), psr: pos(marketCap, revenue), evEbitda: pos(ev, ebitda) };
 }
 
 // ---------- 주가 위험 ----------

@@ -1,7 +1,8 @@
 import { isNum, num, pct, times, won, jo, pp, signedPct, josa, DASH } from './format.js';
 import { h, chart, showTip, hideTip } from './charts.js';
 import { breakEven, div } from './calc.js';
-import { buildModel, scenario, SCENARIOS, YEARS, costOfCapital, valueWith, impliedMargin, rimWith, anchors, betaRange } from './model.js';
+import { buildModel, scenario, SCENARIOS, YEARS, costOfCapital, valueWith, impliedMargin, rimWith, anchors, betaRange, quarterGaps, savedMarket, ADJUST, leftOut, impliedEqualPref } from './model.js';
+import { editsFrom, applyEdits, putEdit, cleanEdits } from './saved.js';
 
 const $ = (s) => document.querySelector(s);
 const S1 = 'var(--s1)', S2 = 'var(--s2)', S3 = 'var(--s3)';
@@ -11,26 +12,46 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const DEFAULT_COMPANY = BUILTIN[0], builtin = (name) => BUILTIN.find((c) => c.name === name);
 
 // ---------- 저장 ----------
-const KEY = 'company-analyzer:v1';
-let store = { current: DEFAULT_COMPANY.name, companies: {}, assumptions: {} };
+// v2부터 기본 회사는 고친 칸(edits)만 담고, companies에는 사용자가 만든 회사만 통째로 담는다. v1 저장본은 읽어 옮기고 지우지 않는다.
+const KEY = 'company-analyzer:v2', OLD_KEY = 'company-analyzer:v1';
+let store = { current: DEFAULT_COMPANY.name, companies: {}, edits: {}, assumptions: {}, notices: {} };
+/** 통째로 담긴 회사 자료를 저장소에 넣는다. 기본 회사면 고친 칸만 남기고, 연도 구성이 달라 짝지을 수 없으면 통째로 둔다. */
+function keep(raw) {
+  const o = validate(raw), base = builtin(o.name), keys = cellKeys();
+  delete store.companies[o.name]; delete store.edits[o.name]; delete store.notices[o.name];
+  const r = !base ? null : raw.edits ? { edits: cleanEdits(raw.edits, keys), replaced: 0 } : editsFrom(raw, base, keys, LEGACY[o.name]);
+  if (!r) { store.companies[o.name] = o; return o.name; }
+  if (Object.keys(r.edits).length) store.edits[o.name] = r.edits;
+  if (r.replaced) store.notices[o.name] = { replaced: r.replaced, kept: Object.keys(r.edits).length };
+  const rates = Object.entries(o.assumptions).filter(([k, v]) => isNum(raw.assumptions[k]) && v !== base.assumptions[k]);
+  if (rates.length) store.assumptions[o.name] = Object.fromEntries(rates);
+  return o.name;
+}
 /** 저장된 자료도 믿지 않고 하나씩 확인한다. 깨진 회사만 버리고 나머지는 살린다. */
 function loadStore() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY)) || {};
-    for (const c of Object.values(s.companies || {})) { try { const v = validate(c); store.companies[v.name] = v; } catch { /* 깨진 자료 */ } }
-    for (const [n, a] of Object.entries(s.assumptions || {})) store.assumptions[n] = Object.fromEntries(Object.keys(DEFAULT_COMPANY.assumptions).filter((k) => isNum(a?.[k])).map((k) => [k, a[k]]));
+    const now = localStorage.getItem(KEY), s = JSON.parse(now ?? localStorage.getItem(OLD_KEY)) || {};
+    for (const c of Object.values(s.companies || {})) { try { keep(c); } catch { /* 깨진 자료 */ } }
+    for (const [n, e] of Object.entries(s.edits || {})) { const ok = cleanEdits(e, cellKeys()); if (builtin(n) && Object.keys(ok).length) store.edits[n] = ok; }
+    for (const [n, x] of Object.entries(s.notices || {})) if (isNum(x?.replaced) && isNum(x?.kept)) store.notices[n] = { replaced: x.replaced, kept: x.kept };
+    for (const [n, a] of Object.entries(s.assumptions || {})) store.assumptions[n] = { ...store.assumptions[n], ...Object.fromEntries(Object.keys(DEFAULT_COMPANY.assumptions).filter((k) => isNum(a?.[k])).map((k) => [k, a[k]])) };
     if (typeof s.current === 'string') store.current = s.current;
+    if (now == null && localStorage.getItem(OLD_KEY) != null) save();
   } catch { /* 저장소를 못 쓰면 기본 자료로 연다 */ }
 }
 let saveFailed = false;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); saveFailed = false; } catch { saveFailed = true; } };
-const known = (name) => store.companies[name] || builtin(name);
+const known = (name) => store.companies[name] || (store.edits[name] && builtin(name) ? applyEdits(builtin(name), store.edits[name]).company : builtin(name));
 const names = () => [...new Set([...BUILTIN.map((c) => c.name), ...Object.keys(store.companies)])];
-const rawCompany = () => known(store.current) || DEFAULT_COMPANY;
 /** 회사 자료에 사용자가 바꾼 할인율 가정을 덧씌운 것 */
 const company = (name = store.current) => { const c = known(name) || DEFAULT_COMPANY; return { ...c, assumptions: { ...c.assumptions, ...store.assumptions[name] } }; };
-/** 고친 회사만 저장한다. 고치지 않은 기본 회사는 항상 파일에 든 최신 자료를 쓴다. */
-const editable = () => (store.companies[store.current] ??= clone(rawCompany()));
+/** 칸 하나를 고쳐 저장한다. at은 'periods.2025', 'latest', 'market' 같은 줄의 위치다. */
+function put(at, k, v) {
+  const n = store.current, own = store.companies[n];
+  if (!own) { store.edits[n] = putEdit(store.edits[n], builtin(n), `${at}.${k}`, v); if (!Object.keys(store.edits[n]).length) delete store.edits[n]; return; }
+  (at === 'market' ? own.market : at === 'latest' ? own.latest : own.periods.find((p) => `periods.${p.label}` === at))[k] = v;
+  if (at === 'market' && k === 'price') delete own.market.priceDate;
+}
 
 const RATE_KEYS = ['rf', 'beta', 'mrp', 'kd', 'tax', 'g'];
 let model, inputs, scen, fixedShare = 0.5;
@@ -63,19 +84,32 @@ function renderTop() {
   const price = m.c.market.price;
   $('#top').replaceChildren(
     h('div', { class: 'tools' }, h('b', {}, `${c.name}${c.ticker ? ` ${c.ticker}` : ''}`),
-      h('span', { class: 'small' }, `${m.last.label} 기준${c.market.priceDate ? `, 주가 ${c.market.priceDate} 종가` : isNum(c.market.price) ? ', 직접 입력한 주가' : ''}${c.auto ? ', DART 자동 수집' : ''}`),
+      h('span', { class: 'small' }, `${m.last.label} 기준${c.market.priceDate ? `, 주가 ${c.market.priceDate} 종가` : isNum(c.market.price) ? ', 직접 입력한 주가' : ''}${c.auto ? ', DART 자동 수집' : ''}${store.edits[c.name] ? `, 직접 고친 칸 ${Object.keys(store.edits[c.name]).length}개 반영` : ''}`),
       names().length > 1 ? h('select', { id: 'pick', 'aria-label': '회사 고르기', onchange: (e) => { store.current = e.target.value; save(); start(); } }, names().map((n) => h('option', { value: n, selected: n === store.current }, n))) : null,
       h('button', { type: 'button', onclick: () => { const d = $('#edit details'); d.open = true; $('#edit').scrollIntoView(); } }, '숫자 고치기·다른 회사')),
+    ...(store.notices[c.name] ? [h('p', { class: 'small note', role: 'status', id: 'moved' }, `이 브라우저에 저장돼 있던 ${c.name} 자료에서 잘못 읽었던 공시 숫자 ${store.notices[c.name].replaced}칸을 바로잡았습니다. ${store.notices[c.name].kept ? `직접 고친 ${store.notices[c.name].kept}칸은 그대로 뒀습니다.` : ''} `, h('button', { type: 'button', onclick: () => { delete store.notices[c.name]; save(); $('#moved').remove(); } }, '확인'))] : []),
     h('div', { class: 'hero' },
       h('div', { class: 'say' }, h('h1', {}, head),
         gap == null ? h('p', {}, '주가와 재무 숫자를 모두 넣으면 주가에 담긴 이익률을 거꾸로 계산해 보여 줍니다.')
           : h('p', {}, `${m.last.label} 평균에서 출발해 ${YEARS}년 뒤 이익률을 거꾸로 풀었습니다. 매출은 지금 수준에 머문다고 봤습니다. 과거 ${a.n}년 평균은 ${pct(a.margin[0])}입니다.`,
             isNum(imDown) && a.yearRevenue < a.baseRevenue ? ` 매출까지 ${yr(m.annual.at(-1).label)} 수준으로 줄면 답은 ${pct(imDown, 0)}가 됩니다.` : '',
             isNum(imAlt) && Math.abs(imAlt - im) >= 0.015 ? ` 시장위험프리미엄을 ${pct(alt.value, 2)}로 바꾸면 답이 ${pct(imAlt, 0)}로 달라질 만큼 가정에 민감합니다.` : ''),
-        facts([['주가', won(price), isNum(c.market.high52) ? `52주 ${num(c.market.low52)}~${num(c.market.high52)}원` : null], ['시가총액', jo(m.mult.marketCap, 0), c.market.pref > 0 ? '자기주식 제외, 우선주 포함' : '자기주식 제외'],
+        gap != null && shareNote(m, s) ? h('p', { class: 'small', style: 'margin-bottom:16px' }, shareNote(m, s)) : null,
+        facts([['주가', won(price), isNum(c.market.high52) ? `52주 ${num(c.market.low52)}~${num(c.market.high52)}원` : null], ['시가총액', jo(m.mult.marketCap, 0), m.mult.prefMissing ? '자기주식 제외, 우선주는 가격이 없어 빠짐' : c.market.pref > 0 ? '자기주식 제외, 우선주 포함' : '자기주식 제외'],
           ['PER', times(m.mult.per, 1), `주당순이익 ${won(m.eps)}`], ['영업이익', jo(m.last.y.operatingProfit, 0), m.last.label]])),
       chart({ title: '영업이익률과 주가에 담긴 이익률', kind: 'bar', cats: labels(), labels: 'all', height: 470, fmt: (v) => pct(v), axis: pctAxis,
         series: [series('영업이익률', S1, (p) => p.r.operatingMargin)], refs: isNum(im) ? [{ v: im, label: '주가에 담긴 이익률' }] : [] })));
+}
+
+/** 주당 가치를 나눈 주식 수의 가정: 우선주를 어떻게 쳤는지와, 임직원에게 줄 주식을 넣었는지. long이면 주주 몫과 시가총액의 차이까지 적는다. */
+function shareNote(m, s, long) {
+  const k = m.c.market, a = impliedMargin(m, s), b = impliedEqualPref(m, s), out = [], staff = m.extra > 0 ? `임직원에게 줄 주식 ${m.extra >= 1e8 ? `${num(m.extra / 1e8, 1)}억` : `${num(m.extra / 1e4, 0)}만`} 주도 주식 수에 넣었습니다.` : '';
+  if (m.prefBasis === 'market') out.push(`보통주와 우선주를 각각 시장 가격대로 쳤습니다(우선주 한 주는 보통주의 ${pct(k.prefPrice / k.price, 0)}).`);
+  if (m.prefBasis === 'equal') out.push(`${isNum(k.price) ? '우선주 가격이' : '주가가'} 없어 우선주 한 주를 보통주와 같은 값으로 봤습니다. 우선주는 전체 주식의 ${k.pref / m.shares < 0.001 ? '0.1%도 안 됩니다' : `${pct(k.pref / m.shares)}이고, 실제로 더 싸게 거래된다면 답이 달라집니다`}.`);
+  if (staff) out.push(staff);
+  if (long && staff && k.price > 0) out.push(`그래서 주가에 담긴 이익률을 풀 때 주주 몫은 시가총액보다 그 주식의 값인 ${jo((m.extra * k.price) / 1e6)}만큼 큽니다.`);
+  if (isNum(a) && isNum(b)) out.push(`이 기준의 답은 ${pct(a, 2)}이고, 우선주도 보통주와 값이 같다고 보면 ${pct(b, 2)}입니다.`);
+  return out.join(' ');
 }
 
 // ---------- 분석 섹션 ----------
@@ -86,7 +120,8 @@ function secResults() {
   const lead = prev && prev.y.operatingProfit > 0 && dOp > 0 ? `${yr(model.last.label)} 매출은 ${jo(l.revenue, 0)}, 영업이익은 ${jo(l.operatingProfit, 0)}입니다. 영업이익이 ${yr(prev.label)}의 ${num(dOp, 1)}배입니다.` : `${yr(model.last.label)} 매출은 ${jo(l.revenue, 0)}, 영업이익은 ${jo(l.operatingProfit, 0)}입니다.`;
   kids.push(chart({ title: '매출과 영업이익', kind: 'bar', cats: labels(), fmt: (v) => jo(v), axis: joAxis, series: [series('매출', S2, (p) => p.y.revenue), series('영업이익', S1, (p) => p.y.operatingProfit)] }));
   if (c.quarters?.length) kids.push(chart({ title: '분기별 매출과 영업이익', kind: 'bar', cats: c.quarters.map((q) => q.label), fmt: (v) => jo(v), axis: joAxis, series: [{ name: '매출', color: S2, values: c.quarters.map((q) => q.revenue) }, { name: '영업이익', color: S1, values: c.quarters.map((q) => q.operatingProfit) }] }));
-  const out = [h('div', { class: 'grid' }, kids)];
+  const out = [h('div', { class: 'grid' }, kids)], gaps = quarterGaps(c);
+  if (gaps.length) out.push(h('p', { class: 'small note' }, `분기별 실적 네 개를 더한 값이 최근 4분기 실적과 다릅니다. 최근 4분기와 비교한 차이는 ${gaps.map((g) => `${g.name} ${g.gap > 0 ? '+' : '−'}${jo(Math.abs(g.gap))}(${signedPct(g.pct, 2)})`).join(', ')}입니다. 회사가 분기 실적을 나중에 고쳐 공시했을 수 있지만 원인을 확인하지 못해 두 값을 그대로 뒀습니다. 비율과 가치평가에는 최근 4분기 값을 씁니다.`));
   const segOp = seg && seg.rows.some((r) => Object.keys(seg.names).some((k) => isNum(r[k].operatingProfit)));
   if (seg && !segOp) {
     // 부문 이익을 공시하지 않는 회사는 제품별 매출만 보여 준다.
@@ -155,20 +190,20 @@ function secCash() {
   return section('cash', '현금흐름', isNum(r.fcf) ? `영업으로 번 현금에서 설비·무형자산 투자를 빼고 ${r.fcf >= 0 ? `${josa(jo(r.fcf, 0), '이', '가')} 남았습니다` : `${josa(jo(-r.fcf, 0), '이', '가')} 모자랐습니다`}.${neg.length ? ` ${neg.join(', ')}에는 투자가 번 돈보다 많았습니다.` : ''}` : '현금흐름표를 넣어 주세요.',
     chart({ title: '영업현금흐름, 투자, 잉여현금흐름', kind: 'bar', height: 280, cats: labels(), fmt: (v) => jo(v), axis: joAxis, series: [series('영업현금흐름', S2, (p) => p.y.cfo), series('설비·무형자산 투자', S3, (p) => p.r.capexTotal), series('잉여현금흐름', S1, (p) => p.r.fcf)] }),
     h('div', { style: 'margin-top:28px' }, ratioTable([['영업현금흐름 ÷ 순이익', 'cfoToNetIncome', times], ['이익의 질 (New CFO ÷ NOPAT)', 'earningsQuality', times], ['투자 ÷ 매출', 'capexToRevenue', pct], ['투자 ÷ 상각비', 'capexToDa', times], ['영업현금흐름 ÷ 투자', 'selfFunding', times], ['배당 지급액 ÷ 순이익', 'payout', pct]])),
-    h('p', { class: 'small note' }, '이익의 질은 1에 가깝거나 크면 양호합니다. 이익이 아주 작은 해에는 비율이 크게 튑니다. New CFO는 이자와 배당 수취·지급을 세후로 재무활동에 옮긴 수업 방식의 영업현금흐름입니다.'));
+    h('p', { class: 'small note' }, '이익의 질은 1에 가깝거나 크면 양호합니다. 이익이 아주 작은 해에는 비율이 크게 튑니다. New CFO는 영업활동에 든 이자와 배당 수취·지급을 세후로 재무활동에 옮긴 수업 방식의 영업현금흐름입니다.'));
 }
 
 function secBreakeven() {
-  const y = model.last.y, out = h('div', { 'aria-live': 'polite' }), cost = isNum(y.cogs) && isNum(y.sga) ? y.cogs + y.sga : isNum(y.revenue) && isNum(y.operatingProfit) ? y.revenue - y.operatingProfit : null;
+  const y = model.last.y, out = h('div', { 'aria-live': 'polite' }), cost = isNum(y.revenue) && isNum(y.operatingProfit) ? y.revenue - y.operatingProfit : null; // 기타영업손익까지 들어가 공시한 영업이익과 맞는다
   const label = h('output', { for: 'fixed' }, '');
   const draw = () => {
     label.textContent = pct(fixedShare, 0);
-    const b = breakEven({ revenue: y.revenue, operatingCost: cost, interest: y.interestExpense || 0, fixedShare });
+    const b = breakEven({ revenue: y.revenue, operatingCost: cost, interest: y.interestExpense, fixedShare });
     out.replaceChildren(b ? h('div', {}, h('div', { class: 'result' },
       h('div', { class: 'lead' }, h('span', {}, '손익분기 매출'), h('b', {}, jo(b.bep, 0)), h('small', {}, `공헌이익률 ${pct(b.cmr)}`)),
       h('div', {}, h('span', {}, '안전한계'), h('b', {}, pct(b.safety, 0)), h('small', {}, b.safety >= 0 ? '매출이 이만큼 줄어야 영업이익이 0' : '이미 손익분기 매출에 못 미칩니다')),
       h('div', {}, h('span', {}, '영업레버리지도'), h('b', {}, times(b.dol)), h('small', {}, isNum(b.dol) ? `매출이 10% 줄면 영업이익은 ${num(b.dol * 10, 0)}% 감소` : '영업적자라 정의되지 않음'))),
-    h('p', { class: 'small note' }, `재무레버리지도 ${times(b.dfl)}, 결합레버리지도 ${times(b.dcl)}. 가격과 단위당 변동비가 그대로라는 단기 가정입니다. 반도체처럼 가격이 크게 움직이는 업종은 실제 이익이 이보다 훨씬 크게 흔들립니다.`)) : h('p', { class: 'err' }, '매출과 영업이익이 필요합니다.'));
+    h('p', { class: 'small note' }, `${isNum(y.interestExpense) ? `재무레버리지도 ${times(b.dfl)}, 결합레버리지도 ${times(b.dcl)}.` : '이자비용 자료가 없어 재무레버리지도와 결합레버리지도는 계산하지 않았습니다.'} 가격과 단위당 변동비가 그대로라는 단기 가정입니다. 반도체처럼 가격이 크게 움직이는 업종은 실제 이익이 이보다 훨씬 크게 흔들립니다.`)) : h('p', { class: 'err' }, '매출과 영업이익이 필요합니다.'));
   };
   const range = h('input', { type: 'range', id: 'fixed', min: 10, max: 90, step: 5, value: fixedShare * 100, oninput: (e) => { fixedShare = +e.target.value / 100; draw(); } });
   draw();
@@ -214,14 +249,16 @@ function secValue() {
         h('tbody', {}, ws.map((w, i) => h('tr', {}, h('th', { scope: 'row' }, pct(w)), ms.map((x, j) => { const c = valueWith(m, inputs, { wacc: w, margin: x }); return h('td', { class: `${isNum(price) && isNum(c.perShare) ? (c.perShare >= price ? 'up' : 'down') : ''} ${i === 2 && j === 2 ? 'on' : ''}` }, isNum(c.perShare) ? (c.perShare > 0 ? num(c.perShare >= 1e5 ? Math.round(c.perShare / 1000) * 1000 : Math.round(c.perShare / 100) * 100) : '0 아래') : '불가'); })))))));
     top.replaceChildren(
       h('div', { class: 'result' },
-        h('div', { class: 'lead' }, h('span', {}, '계산한 주당 가치'), h('b', {}, v.perShare > 0 ? won(Math.round(v.perShare / 100) * 100) : '0원 아래'), h('small', {}, v.perShare <= 0 ? '이 가정에서는 사업가치가 갚을 돈보다 작습니다' : isNum(gap) ? `현재 주가 ${won(price)}과 ${signedPct(gap, 0)} 차이` : '주가를 넣으면 비교합니다')),
+        h('div', { class: 'lead' }, h('span', {}, m.prefBasis === 'none' ? '계산한 주당 가치' : '계산한 보통주 주당 가치'), h('b', {}, v.perShare > 0 ? won(Math.round(v.perShare / 100) * 100) : '0원 아래'), h('small', {}, v.perShare <= 0 ? '이 가정에서는 사업가치가 갚을 돈보다 작습니다' : isNum(gap) ? `현재 주가 ${won(price)}과 ${signedPct(gap, 0)} 차이` : '주가를 넣으면 비교합니다')),
         h('div', {}, h('span', {}, '할인율 (WACC)'), h('b', {}, pct(cc.wacc)), h('small', {}, `자기자본비용 ${pct(cc.ke)} = ${pct(inputs.rf, 2)} + ${num(inputs.beta, 2)} × ${pct(inputs.mrp, 2)}`)),
         h('div', {}, h('span', {}, '주가에 담긴 이익률'), h('b', {}, isNum(im) ? pct(im) : '범위 밖'), h('small', {}, '나머지 가정을 그대로 둘 때 주가와 같아지는 5년 뒤 영업이익률'))));
     out.replaceChildren(...[heat, rangeChart(m),
       h('details', {}, h('summary', {}, '5년치 현금흐름 계산 과정 보기'),
         table(['', ...v.rows.map((r) => `${r.year}년차`)], [['매출', 'revenue'], ['영업이익', 'operatingProfit'], ['세후영업이익', 'nopat'], ['+ 상각비', 'da'], ['− 투자', 'capex'], ['− 운전자본 증가', 'dNwc'], ['= 잉여현금흐름', 'fcf'], ['현재가치', 'pv']].map(([n, k]) => [n, ...v.rows.map((r) => jo(r[k]))])),
-        h('p', { class: 'note' }, `5년 현재가치 ${jo(v.pvSum, 0)} + 이후 가치 ${jo(v.pvTv, 0)}(전체의 ${pct(v.tvShare, 0)}) = 사업가치 ${jo(v.ev, 0)}. 여기에${m.claims < 0 ? ` 순금융자산 ${josa(jo(-m.claims, 0), '을', '를')} 더하고` : `서 순차입금 ${josa(jo(m.claims, 0), '을', '를')} 빼고`} 비지배지분 ${josa(jo(m.last.y.nonControlling || 0, 0), '을', '를')} 빼면 주주 몫은 ${jo(v.equity, 0)}, 주식 ${num(m.diluted / 1e8, 1)}억 주로 나눕니다. 6년째부터의 순투자는 고정자산이 영구성장률만큼 커지는 데 필요한 금액(연 ${jo(v.tNet, 1)})으로 뒀습니다.`),
-        m.c.market.postBalanceNote ? h('p', { class: 'small' }, `순금융자산에서는 ${josa(m.c.market.postBalanceNote, '을', '를')} 미리 뺐습니다. ${m.c.market.adjustNote || ''}`) : null)].filter(Boolean));
+        h('p', { class: 'note' }, `5년 현재가치 ${jo(v.pvSum, 0)} + 이후 가치 ${jo(v.pvTv, 0)}(전체의 ${pct(v.tvShare, 0)}) = 사업가치 ${jo(v.ev, 0)}. 여기에${m.claims < 0 ? ` 순금융자산 ${josa(jo(-m.claims, 0), '을', '를')} 더하고` : `서 순차입금 ${josa(jo(m.claims, 0), '을', '를')} 빼고`} 비지배지분 ${josa(jo(m.last.y.nonControlling, 0), '을', '를')} 빼면 주주 몫은 ${jo(v.equity, 0)}, ${m.prefBasis === 'market' ? '우선주를 가격 비율대로 보통주로 환산한 ' : ''}주식 ${num(m.diluted / 1e8, 1)}억 주로 나눕니다. 6년째부터의 순투자는 고정자산이 영구성장률만큼 커지는 데 필요한 금액(연 ${jo(v.tNet, 1)})으로 뒀습니다.`),
+        m.c.market.postBalanceNote ? h('p', { class: 'small' }, `순금융자산에서는 ${josa(m.c.market.postBalanceNote, '을', '를')} 미리 뺐습니다. ${m.c.market.adjustNote || ''}`) : null),
+      leftOut(m.c).length ? h('p', { class: 'small note' }, `자료를 구하지 않아 평가에 넣지 않은 항목: ${leftOut(m.c).join(', ')}. 금액이 0이라는 뜻이 아니며, 아래 입력표에 넣으면 계산에 들어갑니다.`) : null,
+      shareNote(m, inputs) ? h('p', { class: 'small note' }, shareNote(m, inputs, true)) : null].filter(Boolean));
   };
   sync(); drawOut();
   return section('value', '가치평가', '5년 뒤 이익률과 투자 비중이 과거 평균으로 돌아가는 경우, 지금 수준을 지키는 경우, 그 중간을 비교합니다. 매출은 과거로 복귀에서만 직전 연도 수준으로 줄고 나머지는 지금 수준에 머뭅니다. 모든 가정은 바꿀 수 있습니다.', choose, top, form, out,
@@ -230,7 +267,7 @@ function secValue() {
 
 /** 평가에 꼭 필요한데 비어 있는 항목을 이름으로 알려 준다. */
 function missing(m) {
-  const y = m.last.y, a = anchors(m), list = [['매출액', y.revenue], ['영업이익', y.operatingProfit], ['감가상각비', y.depreciation], ['유형자산 취득', y.capex], ['매출채권', y.receivables], ['재고자산', y.inventories], ['매입채무', y.payables], ['현금및현금성자산', y.cash], ['단기차입금', y.shortTermBorrowings], ['유동성장기부채', y.currentPortionLTD], ['장기차입금', y.longTermBorrowings], ['주가', m.c.market.price], ['보통주 수', m.c.market.common], ['과거 연도의 이익률', a.margin[0]]].filter(([, v]) => !isNum(v)).map(([n]) => n);
+  const y = m.last.y, a = anchors(m), list = [['매출액', y.revenue], ['영업이익', y.operatingProfit], ['감가상각비', y.depreciation], ['무형자산상각비', y.amortisation], ['유형자산 취득', y.capex], ['무형자산 취득', y.capexIntangible], ['유형자산', y.ppe], ['무형자산', y.intangibles], ['매출채권', y.receivables], ['재고자산', y.inventories], ['매입채무', y.payables], ['현금및현금성자산', y.cash], ['단기금융상품', y.shortTermInstruments], ['기타 단기금융자산', y.shortTermFinancialAssets], ['단기차입금', y.shortTermBorrowings], ['유동성장기부채', y.currentPortionLTD], ['사채', y.debentures], ['장기차입금', y.longTermBorrowings], ['비지배지분', y.nonControlling], ['주가', m.c.market.price], ['보통주 수', m.c.market.common], ['우선주 수', m.c.market.pref], ...Object.entries(ADJUST).filter(([k, n]) => !leftOut(m.c).includes(n)).map(([k, n]) => [n, m.c.market[k]]), ['과거 연도의 이익률', a.margin[0]]].filter(([, v]) => !isNum(v)).map(([n]) => n);
   return list.length ? `${yr(m.last.label)} 자료에서 비어 있는 항목: ${list.join(', ')}. 없는 금액은 0으로 넣어 주세요.` : null;
 }
 
@@ -239,7 +276,7 @@ const peersOf = (c) => (c.peers || []).map((p) => (p.ref && known(p.name) ? { ..
 
 function rangeChart(m) {
   const at = (k) => valueWith(m, { ...inputs, ...scenario(m, k) }).perShare, dc = [at('down'), at('keep')], ri = [3, 9].map((n) => rimWith(m, inputs, n)?.perShare);
-  const core = peersOf(m.c).filter((p) => p.core && isNum(p.per)).map((p) => p.per * m.eps), mk = m.c.market;
+  const core = peersOf(m.c).filter((p) => p.core && isNum(p.per)).map((p) => (p.per * m.earnings * 1e6) / m.units), mk = m.c.market;
   const rows = [['할인현금흐름', '과거로 복귀 ~ 현재 유지', dc], ['초과이익모형', '초과이익이 3년 ~ 9년에 걸쳐 소멸', ri], ['동종업계 PER', '같은 업종 비교 기업의 PER 적용', core.length ? [Math.min(...core), Math.max(...core)] : []], ['52주 주가 범위', '장중 최저 ~ 최고', [mk.low52, mk.high52]]]
     .filter(([, , v]) => v.length === 2 && v.every(isNum)).map(([a, b, v]) => [a, b, [Math.max(0, Math.min(...v)), Math.max(...v)]]).filter(([, , v]) => v[1] > 0); // 0원 아래는 0에서 자른다
   if (!rows.length) return null;
@@ -324,25 +361,25 @@ function secCompare() {
 const GROUPS = [
   ['손익계산서', { revenue: '매출액', cogs: '매출원가', grossProfit: '매출총이익', sga: '판매비와관리비', rnd: '연구개발비(판관비 안)', otherOperating: '그 밖의 영업손익', operatingProfit: '영업이익', interestIncome: '이자수익', interestExpense: '이자비용', pretaxIncome: '세전이익', incomeTax: '법인세비용', discontinued: '중단사업 손익', netIncome: '당기순이익', netIncomeOwners: '지배기업 순이익' }],
   ['재무상태표', { currentAssets: '유동자산', cash: '현금및현금성자산', shortTermInstruments: '단기금융상품', shortTermFinancialAssets: '기타 단기금융자산', receivables: '매출채권', inventories: '재고자산', nonCurrentAssets: '비유동자산', ppe: '유형자산', intangibles: '무형자산', heldAssets: '매각예정자산(위 두 합계 밖)', totalAssets: '자산총계', currentLiabilities: '유동부채', payables: '매입채무', shortTermBorrowings: '단기차입금', currentPortionLTD: '유동성장기부채', debentures: '사채', longTermBorrowings: '장기차입금', nonCurrentLiabilities: '비유동부채', heldLiabilities: '매각예정부채(위 두 합계 밖)', totalLiabilities: '부채총계', capitalStock: '자본금', retainedEarnings: '이익잉여금', equityOwners: '지배기업 지분', nonControlling: '비지배지분', totalEquity: '자본총계' }],
-  ['현금흐름표 (지출은 양수로)', { cfo: '영업활동현금흐름', cfi: '투자활동현금흐름', cff: '재무활동현금흐름', capex: '유형자산 취득', capexIntangible: '무형자산 취득', depreciation: '감가상각비', amortisation: '무형자산상각비', dividendsPaid: '배당금 지급', buybacks: '자기주식 취득', interestPaid: '이자 지급', interestReceived: '이자 수취', dividendsReceived: '배당금 수취' }],
+  ['현금흐름표 (지출은 양수로)', { cfo: '영업활동현금흐름', cfi: '투자활동현금흐름', cff: '재무활동현금흐름', capex: '유형자산 취득', capexIntangible: '무형자산 취득', depreciation: '감가상각비', amortisation: '무형자산상각비', dividendsPaid: '배당금 지급', buybacks: '자기주식 취득', interestPaid: '영업활동에 든 이자 지급', interestReceived: '영업활동에 든 이자 수취', dividendsReceived: '영업활동에 든 배당금 수취' }],
 ];
 const MARKET = { price: '주가(원)', prefPrice: '우선주 주가(원)', common: '보통주 수(자기주식 제외)', pref: '우선주 수', high52: '52주 최고(원)', low52: '52주 최저(원)', postBalanceOutflow: '결산일 뒤 확정 지출(백만원)', otherFinancial: '장기 금융자산(백만원)', otherDebtLike: '미납 법인세 등(백만원)', dilutive: '임직원에게 줄 주식 수' };
+const cellKeys = () => ({ row: GROUPS.flatMap(([, f]) => Object.keys(f)), market: Object.keys(MARKET) });
 /** 빈칸은 null, 숫자가 아니면 undefined. '-' 하나는 공시 관행대로 0으로 읽는다. */
 const parse = (s) => { const t = s.trim().replace(/,|원$/g, '').replace('−', '-').replace(/^\((.*)\)$/, '-$1'); if (t === '') return null; if (t === '-') return 0; const v = /\s/.test(t) ? NaN : Number(t); return Number.isFinite(v) ? v : undefined; };
 
 function blankCompany(name) {
   const y = new Date().getFullYear(), row = (label) => ({ label, ...Object.fromEntries(GROUPS.flatMap(([, f]) => Object.keys(f)).map((k) => [k, null])) });
-  return { name, ticker: '', basis: '단위 백만원', periods: [5, 4, 3, 2, 1].map((d) => row(String(y - d))), market: Object.fromEntries(Object.keys(MARKET).map((k) => [k, null])), assumptions: { ...DEFAULT_COMPANY.assumptions, beta: 1 }, presets: { mrp: DEFAULT_COMPANY.presets.mrp }, peers: [], cautions: [], sources: [] };
+  return { name, ticker: '', basis: '단위 백만원', periods: [5, 4, 3, 2, 1].map((d) => row(String(y - d))), market: { ...Object.fromEntries(Object.keys(MARKET).map((k) => [k, null])), excluded: Object.keys(ADJUST) }, assumptions: { ...DEFAULT_COMPANY.assumptions, beta: 1 }, presets: { mrp: DEFAULT_COMPANY.presets.mrp }, peers: [], cautions: [], sources: [] };
 }
 /** 불러온 파일을 믿지 않고 모양을 확인한다. 숫자 자리에 숫자가 아닌 것이 오면 비운다. */
 function validate(o) {
   if (!o || typeof o.name !== 'string' || !o.name.trim() || !Array.isArray(o.periods) || !o.periods.length || typeof o.market !== 'object' || !o.market || typeof o.assumptions !== 'object' || !o.assumptions) throw new Error('이 페이지에서 저장한 파일이 아닙니다.');
   const keys = GROUPS.flatMap(([, f]) => Object.keys(f)), n = (v) => (isNum(v) ? v : null), row = (p) => ({ label: String(p?.label ?? ''), ...Object.fromEntries(keys.map((k) => [k, n(p?.[k])])) });
   const base = blankCompany(o.name.trim()), same = builtin(o.name) ? clone(builtin(o.name)) : {};
-  const out = { ...base, ...same, name: o.name.trim(), ticker: String(o.ticker ?? ''), periods: o.periods.map(row), market: { ...same.market, ...Object.fromEntries(Object.keys(MARKET).map((k) => [k, n(o.market[k])])) }, assumptions: Object.fromEntries(Object.entries(base.assumptions).map(([k, d]) => [k, n(o.assumptions[k]) ?? d])) };
+  const out = { ...base, ...same, name: o.name.trim(), ticker: String(o.ticker ?? ''), periods: o.periods.map(row), market: savedMarket(o.market, same.market ?? { excluded: Object.keys(ADJUST) }, Object.keys(MARKET)), assumptions: Object.fromEntries(Object.entries(base.assumptions).map(([k, d]) => [k, n(o.assumptions[k]) ?? d])) };
   delete out.latest; delete out.latestPrev;
   if (o.latest) { out.latest = row(o.latest); out.latestPrev = row(o.latestPrev || {}); }
-  if (typeof o.market.priceDate === 'string') out.market.priceDate = o.market.priceDate;
   return out;
 }
 
@@ -351,20 +388,26 @@ const later = (skip) => { clearTimeout(timer); timer = setTimeout(() => refresh(
 function secEdit() {
   const c = company(), msg = h('p', { class: 'small', role: 'status' }, ''), say = (t, bad) => { msg.textContent = t; msg.className = bad ? 'err' : 'small'; };
   const cols = [...c.periods.map((_, i) => ['periods', i]), ...(c.latest ? [['latest']] : [])], at = (o, [a, i]) => (a === 'periods' ? o.periods[i] : o.latest);
-  const change = (get, k, label) => (e) => {
+  const where = ([a, i]) => (a === 'periods' ? `periods.${c.periods[i].label}` : 'latest');
+  const change = (row, k, label) => (e) => {
     const v = parse(e.target.value);
     if (v === undefined) { e.target.setAttribute('aria-invalid', 'true'); say(`${label}에 숫자가 아닌 글자가 있습니다. 이 칸은 반영하지 않았습니다.`, true); return; }
-    e.target.removeAttribute('aria-invalid'); get(editable())[k] = v; if (k === 'price') delete editable().market.priceDate; save(); e.target.value = v == null ? '' : num(v);
+    e.target.removeAttribute('aria-invalid'); put(row, k, v); save(); e.target.value = v == null ? '' : num(v);
     say(saveFailed ? '반영했지만 이 브라우저에 저장하지 못했습니다. 파일로 저장해 두세요.' : '반영하고 이 브라우저에 저장했습니다.', saveFailed);
     later(['edit']);
   };
-  const cell = (get, k, label) => h('input', { inputmode: 'numeric', 'aria-label': label, value: isNum(get(c)[k]) ? num(get(c)[k]) : '', onchange: change(get, k, label) });
-  const total = h('p', {}), undo = h('button', { type: 'button', onclick: () => { if (!confirm(isDefault ? '고친 숫자를 지우고 원래 공시 숫자로 되돌릴까요?' : `${store.current} 자료를 이 브라우저에서 지울까요? 되돌릴 수 없습니다.`)) return; delete store.companies[store.current]; delete store.assumptions[store.current]; if (!isDefault) store.current = DEFAULT_COMPANY.name; save(); start(); } });
+  const cell = (get, row, k, label) => h('input', { inputmode: 'numeric', 'aria-label': label, value: isNum(get(c)[k]) ? num(get(c)[k]) : '', onchange: change(row, k, label) });
+  const cellName = (path) => { const i = path.lastIndexOf('.'), k = path.slice(i + 1), a = path.slice(0, i).replace(/^periods\./, ''); return a === 'market' ? MARKET[k] : `${a === 'latest' ? c.latest?.label ?? '최근' : a} ${GROUPS.map(([, f]) => f[k]).find(Boolean)}`; };
+  const total = h('p', {}), mine = h('p', { class: 'small' }), undo = h('button', { type: 'button', onclick: () => { if (!confirm(isDefault ? '고친 숫자를 지우고 원래 공시 숫자로 되돌릴까요?' : `${store.current} 자료를 이 브라우저에서 지울까요? 되돌릴 수 없습니다.`)) return; for (const part of ['companies', 'edits', 'notices', 'assumptions']) delete store[part][store.current]; if (!isDefault) store.current = DEFAULT_COMPANY.name; save(); start(); } });
   syncEdit = () => {
     const bad = model.periods.flatMap((p) => p.checks.filter((x) => x.status === 'bad').map((x) => `${p.label} ${x.name} (${num(x.gap)} 차이)`)), okCount = model.periods.flatMap((p) => p.checks).filter((x) => x.status === 'ok').length;
     total.className = bad.length ? 'err' : 'small';
     total.textContent = bad.length ? `합계가 맞지 않는 곳: ${bad.join(', ')}` : okCount ? `합계 검산 ${okCount}건이 모두 맞습니다.` : '숫자를 넣으면 합계를 검산합니다.';
-    undo.hidden = !store.companies[store.current]; undo.textContent = isDefault ? '원래 숫자로 되돌리기' : '이 회사 지우기';
+    undo.hidden = !store.companies[store.current] && !store.edits[store.current]; undo.textContent = isDefault ? '원래 숫자로 되돌리기' : '이 회사 지우기';
+    const e = store.edits[store.current], stale = e ? applyEdits(builtin(store.current), e).stale : [];
+    mine.textContent = isDefault && store.companies[store.current] ? '연도 구성이 기본 자료와 다른 저장본을 보고 있습니다. 새로 고친 공시 숫자를 보려면 원래 숫자로 되돌리세요.'
+      : e ? `직접 고친 칸 ${Object.keys(e).length}개를 쓰고, 나머지는 최신 공시 숫자를 씁니다.${stale.length ? ` 이 가운데 ${stale.length}칸은 고친 뒤에 공시 숫자가 바뀌었습니다: ${stale.slice(0, 5).map(cellName).join(', ')}${stale.length > 5 ? ' 등' : ''}.` : ''}` : '';
+    mine.hidden = !mine.textContent;
   };
   /** 엑셀·다트에서 여러 칸을 복사해 붙이면 그 칸부터 오른쪽·아래로 채운다. */
   const paste = (e) => {
@@ -375,21 +418,21 @@ function secEdit() {
     text.replace(/\r/g, '').replace(/\n+$/, '').split('\n').forEach((line, i) => line.split('\t').forEach((v, j) => { const box = rows[r0 + i]?.cells[c0 + j]?.querySelector('input'); if (box) { box.value = v; box.dispatchEvent(new Event('change')); } }));
   };
   const name = h('input', { id: 'newname', placeholder: '예: 현대자동차', autocomplete: 'off' });
-  const file = h('input', { type: 'file', id: 'file', accept: '.json,application/json', style: 'position:absolute;width:1px;height:1px;opacity:0', onchange: async (e) => { const f = e.target.files[0]; if (!f) return; try { const o = validate(JSON.parse(await f.text())); if (store.companies[o.name] && !confirm(`${o.name} 자료가 이미 있습니다. 불러온 파일로 바꿀까요?`)) return; delete store.assumptions[o.name]; store.companies[o.name] = o; store.current = o.name; save(); start(); } catch (err) { say(err instanceof SyntaxError ? 'JSON 파일을 읽지 못했습니다.' : err.message, true); } finally { e.target.value = ''; } } });
-  const download = () => { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(company(), null, 1)], { type: 'application/json' })), download: `${company().name}_기업분석.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  const file = h('input', { type: 'file', id: 'file', accept: '.json,application/json', style: 'position:absolute;width:1px;height:1px;opacity:0', onchange: async (e) => { const f = e.target.files[0]; if (!f) return; try { const raw = JSON.parse(await f.text()), o = validate(raw); if ((store.companies[o.name] || store.edits[o.name]) && !confirm(`${o.name} 자료가 이미 있습니다. 불러온 파일로 바꿀까요?`)) return; delete store.assumptions[o.name]; store.current = keep(raw); save(); start(); } catch (err) { say(err instanceof SyntaxError ? 'JSON 파일을 읽지 못했습니다.' : err.message, true); } finally { e.target.value = ''; } } });
+  const download = () => { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify({ ...company(), ...(builtin(store.current) && !store.companies[store.current] ? { edits: store.edits[store.current] || {} } : {}) }, null, 1)], { type: 'application/json' })), download: `${company().name}_기업분석.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const isDefault = !!builtin(store.current);
   const wasOpen = $('#edit details')?.open;
   syncEdit();
-  return section('edit', '숫자 고치기와 다른 회사 분석', '단위는 백만원입니다. 엑셀이나 다트에서 여러 칸을 복사해 붙여 넣을 수 있고, 쉼표와 괄호 음수도 읽습니다. 고친 내용은 이 브라우저에만 저장됩니다.',
-    total,
+  return section('edit', '숫자 고치기와 다른 회사 분석', '단위는 백만원입니다. 엑셀이나 다트에서 여러 칸을 복사해 붙여 넣을 수 있고, 쉼표와 괄호 음수도 읽습니다. 빈칸은 모르는 값으로 보고 계산하지 않으니, 정말 없는 항목에는 0이나 -를 넣으세요. 고친 내용은 이 브라우저에만 저장됩니다.',
+    total, mine,
     h('form', { class: 'tools', style: 'margin:16px 0', onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) { say('회사 이름을 넣어 주세요.', true); name.focus(); return; } if (known(n)) { say('이미 있는 회사입니다. 맨 위 목록에서 고르세요.', true); return; } store.companies[n] = blankCompany(n); store.current = n; save(); start(); $('#edit details').open = true; $('#edit').scrollIntoView(); } },
       h('div', { class: 'field' }, h('label', { for: 'newname' }, '새 회사 이름'), name), h('button', { type: 'submit' }, '빈 표로 시작'),
       h('button', { type: 'button', onclick: download }, '파일로 저장'), h('label', { class: 'filebtn' }, '파일 불러오기', file),
       undo), msg,
     h('details', { class: 'big', open: wasOpen }, h('summary', {}, '재무제표와 주가 입력표'),
-      h('div', { class: 'controls edit', style: 'margin:12px 0 20px' }, Object.entries(MARKET).map(([k, n]) => h('label', {}, n, cell((o) => o.market, k, n)))),
+      h('div', { class: 'controls edit', style: 'margin:12px 0 20px' }, Object.entries(MARKET).map(([k, n]) => h('label', {}, n, cell((o) => o.market, 'market', k, n)))),
       h('div', { class: 'scroll edit', onpaste: paste }, h('table', { class: 'num' }, h('thead', {}, h('tr', {}, h('th', {}, '백만원'), cols.map((x) => h('th', { scope: 'col' }, at(c, x).label)))),
-        h('tbody', {}, GROUPS.flatMap(([g, f]) => [h('tr', { class: 'grp' }, h('th', { colspan: cols.length + 1 }, g)), ...Object.entries(f).map(([k, n]) => h('tr', {}, h('th', { scope: 'row' }, n), cols.map((x) => h('td', {}, cell((o) => at(o, x), k, `${at(c, x).label} ${n}`)))))]))))));
+        h('tbody', {}, GROUPS.flatMap(([g, f]) => [h('tr', { class: 'grp' }, h('th', { colspan: cols.length + 1 }, g)), ...Object.entries(f).map(([k, n]) => h('tr', {}, h('th', { scope: 'row' }, n), cols.map((x) => h('td', {}, cell((o) => at(o, x), where(x), k, `${at(c, x).label} ${n}`)))))]))))));
 }
 
 function secSources() {
