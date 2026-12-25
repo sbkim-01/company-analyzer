@@ -217,7 +217,7 @@ const FIELDS = [
   ['rf', '무위험이자율', 3], ['beta', '베타', 2], ['mrp', '시장위험프리미엄', 3], ['kd', '세전 차입이자율', 3], ['tax', '법인세율', 1],
 ];
 function secValue() {
-  const top = h('div', { 'aria-live': 'polite', style: 'margin:18px 0 22px' }), out = h('div', { class: 'stackgap', style: 'margin-top:32px' }), form = h('div', { class: 'controls' }), choose = h('div', { class: 'choices', role: 'group', 'aria-label': '시나리오' });
+  const top = h('div', { 'aria-live': 'polite', style: 'margin-block:18px 22px' }), out = h('div', { class: 'stackgap', style: 'margin-top:32px' }), form = h('div', { class: 'controls' }), choose = h('div', { class: 'choices', role: 'group', 'aria-label': '시나리오' });
   const pressed = [], boxes = {}, press = (label, on, act) => { const b = h('button', { type: 'button', onclick: () => { act(); sync(); drawOut(); } }, label); pressed.push([b, on]); return b; };
   const setRate = (k, v) => { inputs[k] = v; if (isNum(v)) { (store.assumptions[store.current] ??= {})[k] = v; save(); later(['value', 'edit']); } };
   const show = (k, v, d) => (isNum(v) ? String(+(k === 'beta' ? v : v * 100).toFixed(d)) : '');
@@ -244,9 +244,9 @@ function secValue() {
     const gap = isNum(price) && price > 0 ? v.perShare / price - 1 : null;
     // 민감도: 할인율 × 5년 뒤 이익률
     const ws = [-0.02, -0.01, 0, 0.01, 0.02].map((d) => cc.wacc + d), ms = [-0.1, -0.05, 0, 0.05, 0.1].map((d) => inputs.margin + d);
-    const heat = h('div', {}, h('h3', {}, '할인율(세로)과 5년 뒤 이익률(가로)에 따른 주당 가치'), h('p', { class: 'small' }, '원. 파란 칸은 현재 주가보다 높고 붉은 칸은 낮습니다. 테두리는 지금 가정입니다.'),
-      h('div', { class: 'scroll' }, h('table', { class: 'num heat' }, h('thead', {}, h('tr', {}, h('th', {}, '할인율'), ms.map((x) => h('th', { scope: 'col', style: 'text-align:center' }, pct(x))))),
-        h('tbody', {}, ws.map((w, i) => h('tr', {}, h('th', { scope: 'row' }, pct(w)), ms.map((x, j) => { const c = valueWith(m, inputs, { wacc: w, margin: x }); return h('td', { class: `${isNum(price) && isNum(c.perShare) ? (c.perShare >= price ? 'up' : 'down') : ''} ${i === 2 && j === 2 ? 'on' : ''}` }, isNum(c.perShare) ? (c.perShare > 0 ? num(c.perShare >= 1e5 ? Math.round(c.perShare / 1000) * 1000 : Math.round(c.perShare / 100) * 100) : '0 아래') : '불가'); })))))));
+    const heat = h('div', {}, h('h3', {}, '할인율(세로)과 5년 뒤 이익률(가로)에 따른 주당 가치'), h('p', { class: 'small' }, '만원. 파란 칸은 현재 주가보다 높고 붉은 칸은 낮습니다. 테두리는 지금 가정입니다.'),
+      h('div', { class: 'scroll' }, h('table', { class: 'num heat' }, h('thead', {}, h('tr', {}, h('th', {}, '할인율'), ms.map((x) => h('th', { scope: 'col' }, pct(x))))),
+        h('tbody', {}, ws.map((w, i) => h('tr', {}, h('th', { scope: 'row' }, pct(w)), ms.map((x, j) => { const c = valueWith(m, inputs, { wacc: w, margin: x }); return h('td', { class: `${isNum(price) && isNum(c.perShare) ? (c.perShare >= price ? 'up' : 'down') : ''} ${i === 2 && j === 2 ? 'on' : ''}` }, isNum(c.perShare) ? (c.perShare > 0 ? num(c.perShare / 1e4, c.perShare >= 1e5 ? 1 : 2) : '0 아래') : '불가'); })))))));
     top.replaceChildren(
       h('div', { class: 'result' },
         h('div', { class: 'lead' }, h('span', {}, m.prefBasis === 'none' ? '계산한 주당 가치' : '계산한 보통주 주당 가치'), h('b', {}, v.perShare > 0 ? won(Math.round(v.perShare / 100) * 100) : '0원 아래'), h('small', {}, v.perShare <= 0 ? '이 가정에서는 사업가치가 갚을 돈보다 작습니다' : isNum(gap) ? `현재 주가 ${won(price)}과 ${signedPct(gap, 0)} 차이` : '주가를 넣으면 비교합니다')),
@@ -254,8 +254,8 @@ function secValue() {
         h('div', {}, h('span', {}, '주가에 담긴 이익률'), h('b', {}, isNum(im) ? pct(im) : '범위 밖'), h('small', {}, '나머지 가정을 그대로 둘 때 주가와 같아지는 5년 뒤 영업이익률'))));
     out.replaceChildren(...[heat, rangeChart(m),
       h('details', {}, h('summary', {}, '5년치 현금흐름 계산 과정 보기'),
-        table(['', ...v.rows.map((r) => `${r.year}년차`)], [['매출', 'revenue'], ['영업이익', 'operatingProfit'], ['세후영업이익', 'nopat'], ['+ 상각비', 'da'], ['− 투자', 'capex'], ['− 운전자본 증가', 'dNwc'], ['= 잉여현금흐름', 'fcf'], ['현재가치', 'pv']].map(([n, k]) => [n, ...v.rows.map((r) => jo(r[k]))])),
-        h('p', { class: 'note' }, `5년 현재가치 ${jo(v.pvSum, 0)} + 이후 가치 ${jo(v.pvTv, 0)}(전체의 ${pct(v.tvShare, 0)}) = 사업가치 ${jo(v.ev, 0)}. 여기에${m.claims < 0 ? ` 순금융자산 ${josa(jo(-m.claims, 0), '을', '를')} 더하고` : `서 순차입금 ${josa(jo(m.claims, 0), '을', '를')} 빼고`} 비지배지분 ${josa(jo(m.last.y.nonControlling, 0), '을', '를')} 빼면 주주 몫은 ${jo(v.equity, 0)}, ${m.prefBasis === 'market' ? '우선주를 가격 비율대로 보통주로 환산한 ' : ''}주식 ${num(m.diluted / 1e8, 1)}억 주로 나눕니다. 6년째부터의 순투자는 고정자산이 영구성장률만큼 커지는 데 필요한 금액(연 ${jo(v.tNet, 1)})으로 뒀습니다.`),
+        table(['', ...v.rows.map((r) => `${r.year}년차`)], [['매출', 'revenue'], ['영업이익', 'operatingProfit'], ['세후영업이익', 'nopat'], ['+ 상각비', 'da'], ['− 투자', 'capex'], ['− 운전자본 증가', 'dNwc'], ['잉여현금흐름', 'fcf'], ['현재가치', 'pv']].map(([n, k]) => [n, ...v.rows.map((r) => jo(r[k]))]), 'num even flow'),
+        h('p', { class: 'note' }, `5년 현재가치 ${jo(v.pvSum, 0)} + 이후 가치 ${jo(v.pvTv, 0)}${isNum(v.tvShare) ? `(전체의 ${pct(v.tvShare, 0)})` : ''} = 사업가치 ${jo(v.ev, 0)}. 여기에${m.claims < 0 ? ` 순금융자산 ${josa(jo(-m.claims, 0), '을', '를')} 더하고` : `서 순차입금 ${josa(jo(m.claims, 0), '을', '를')} 빼고`} 비지배지분 ${josa(jo(m.last.y.nonControlling, 0), '을', '를')} 빼면 주주 몫은 ${jo(v.equity, 0)}, ${m.prefBasis === 'market' ? '우선주를 가격 비율대로 보통주로 환산한 ' : ''}주식 ${num(m.diluted / 1e8, 1)}억 주로 나눕니다. 6년째부터의 순투자는 고정자산이 영구성장률만큼 커지는 데 필요한 금액(연 ${jo(v.tNet, 1)})으로 뒀습니다.`),
         m.c.market.postBalanceNote ? h('p', { class: 'small' }, `순금융자산에서는 ${josa(m.c.market.postBalanceNote, '을', '를')} 미리 뺐습니다. ${m.c.market.adjustNote || ''}`) : null),
       leftOut(m.c).length ? h('p', { class: 'small note' }, `자료를 구하지 않아 평가에 넣지 않은 항목: ${leftOut(m.c).join(', ')}. 금액이 0이라는 뜻이 아니며, 아래 입력표에 넣으면 계산에 들어갑니다.`) : null,
       shareNote(m, inputs) ? h('p', { class: 'small note' }, shareNote(m, inputs, true)) : null].filter(Boolean));
@@ -291,7 +291,7 @@ function rangeChart(m) {
 function peersBlock() {
   const c = company(), x = model.mult;
   if (!c.peers?.length) return null;
-  return h('div', { style: 'margin-top:32px' }, h('h3', {}, '비교 기업 배수'), table(['', 'PER', 'PBR', 'EV/EBITDA'], [[c.name, times(x.per, 1), times(x.pbr, 1), times(x.evEbitda, 1)], ...peersOf(c).map((p) => [p.name, times(p.per, 1), times(p.pbr, 1), times(p.evEbitda, 1)])]),
+  return h('div', { style: 'margin-top:32px' }, h('h3', {}, '비교 기업 배수'), table(['', 'PER', 'PBR', 'EV/EBITDA'], [[c.name, times(x.per, 1), times(x.pbr, 1), times(x.evEbitda, 1)], ...peersOf(c).map((p) => [p.name, times(p.per, 1), times(p.pbr, 1), times(p.evEbitda, 1)])], 'num even'),
     h('p', { class: 'small note' }, c.peersNote || ''),
     c.consensus ? h('p', { class: 'small' }, `참고로 증권사 평균 전망(${c.consensus.source}, ${c.consensus.date})은 ${c.consensus.rows.map((r) => `${r.year}년 영업이익 ${jo(r.operatingProfit, 0)}(이익률 ${pct(div(r.operatingProfit, r.revenue), 0)})`).join(', ')}입니다. 위 계산에는 쓰지 않았습니다.`) : null);
 }
@@ -425,12 +425,12 @@ function secEdit() {
   syncEdit();
   return section('edit', '숫자 고치기와 다른 회사 분석', '단위는 백만원입니다. 엑셀이나 다트에서 여러 칸을 복사해 붙여 넣을 수 있고, 쉼표와 괄호 음수도 읽습니다. 빈칸은 모르는 값으로 보고 계산하지 않으니, 정말 없는 항목에는 0이나 -를 넣으세요. 고친 내용은 이 브라우저에만 저장됩니다.',
     total, mine,
-    h('form', { class: 'tools', style: 'margin:16px 0', onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) { say('회사 이름을 넣어 주세요.', true); name.focus(); return; } if (known(n)) { say('이미 있는 회사입니다. 맨 위 목록에서 고르세요.', true); return; } store.companies[n] = blankCompany(n); store.current = n; save(); start(); $('#edit details').open = true; $('#edit').scrollIntoView(); } },
+    h('form', { class: 'tools', style: 'margin-block:16px', onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) { say('회사 이름을 넣어 주세요.', true); name.focus(); return; } if (known(n)) { say('이미 있는 회사입니다. 맨 위 목록에서 고르세요.', true); return; } store.companies[n] = blankCompany(n); store.current = n; save(); start(); $('#edit details').open = true; $('#edit').scrollIntoView(); } },
       h('div', { class: 'field' }, h('label', { for: 'newname' }, '새 회사 이름'), name), h('button', { type: 'submit' }, '빈 표로 시작'),
       h('button', { type: 'button', onclick: download }, '파일로 저장'), h('label', { class: 'filebtn' }, '파일 불러오기', file),
       undo), msg,
     h('details', { class: 'big', open: wasOpen }, h('summary', {}, '재무제표와 주가 입력표'),
-      h('div', { class: 'controls edit', style: 'margin:12px 0 20px' }, Object.entries(MARKET).map(([k, n]) => h('label', {}, n, cell((o) => o.market, 'market', k, n)))),
+      h('div', { class: 'controls edit', style: 'margin-block:12px 20px' }, Object.entries(MARKET).map(([k, n]) => h('label', {}, n, cell((o) => o.market, 'market', k, n)))),
       h('div', { class: 'scroll edit', onpaste: paste }, h('table', { class: 'num' }, h('thead', {}, h('tr', {}, h('th', {}, '백만원'), cols.map((x) => h('th', { scope: 'col' }, at(c, x).label)))),
         h('tbody', {}, GROUPS.flatMap(([g, f]) => [h('tr', { class: 'grp' }, h('th', { colspan: cols.length + 1 }, g)), ...Object.entries(f).map(([k, n]) => h('tr', {}, h('th', { scope: 'row' }, n), cols.map((x) => h('td', {}, cell((o) => at(o, x), where(x), k, `${at(c, x).label} ${n}`)))))]))))));
 }
