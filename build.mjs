@@ -19,7 +19,9 @@ new vm.Script(`{const BUILTIN=[];${js}\n}`, { filename: 'bundle.js' }); // 이�
 // 첫 회사가 처음 열 때 보이는 회사. data/dart에는 tools/add.mjs로 불러온 회사가 쌓인다.
 const added = existsSync(join(root, 'data/dart')) ? readdirSync(join(root, 'data/dart')).filter((f) => f.endsWith('.json')).sort().map((f) => `data/dart/${f}`) : [];
 const COMPANIES = ['data/samsung.json', 'data/hynix.json', ...added];
-const data = JSON.stringify(COMPANIES.map((p) => JSON.parse(read(p)))).replace(/</g, '\\u003c');
+// 주가 위험은 tools/risk.mjs가 종목코드별로 모아 둔 파일에서 붙인다.
+const risk = existsSync(join(root, 'data/risk.json')) ? JSON.parse(read('data/risk.json')) : {};
+const data = JSON.stringify(COMPANIES.map((p) => JSON.parse(read(p))).map((c) => (risk[c.ticker] ? { ...c, risk: risk[c.ticker] } : c))).replace(/</g, '\\u003c');
 
 const html = read('src/index.html')
   .replace('/*__CSS__*/', () => read('src/style.css'))

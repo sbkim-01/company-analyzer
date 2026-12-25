@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import * as D from './dart.mjs';
 import { quote, lastPrice } from './quote.mjs';
+import { updateRisk } from './risk.mjs';
 
 const BASE = JSON.parse(readFileSync(new URL('../data/samsung.json', import.meta.url), 'utf8')); // 금리와 위험프리미엄은 삼성전자 자료와 같은 값을 쓴다
 const YEARS = 6, OWN = { flow: ['thstrm_add_amount', 'thstrm_amount'], stock: ['thstrm_amount'] }, PRIOR = { flow: ['frmtrm_amount'], stock: ['frmtrm_amount'] }, QUARTER = { flow: ['thstrm_amount'], stock: ['thstrm_amount'] };
@@ -95,12 +96,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const queries = process.argv.slice(2);
   if (!queries.length) { console.error('종목코드나 회사 이름을 넣어 주세요. 예: npm run add 005380 NAVER'); process.exit(1); }
   mkdirSync(new URL('../data/dart/', import.meta.url), { recursive: true });
+  const done = [];
   for (const q of queries) {
     try {
       const found = await D.findCompany(q), c = await build(found), l = c.latest ?? c.periods.at(-1);
       writeFileSync(new URL(`../data/dart/${found.ticker}.json`, import.meta.url), JSON.stringify(c) + '\n');
+      done.push(found.ticker);
       console.log(`${c.name}(${found.ticker}): ${c.periods[0].label}~${c.periods.at(-1).label}년${c.latest ? ' + 최근 4분기' : ''}, 매출 ${jo(l.revenue)}, 주가 ${c.market.price?.toLocaleString() ?? '없음'}원${c.cautions.find((x) => x.includes('비워 둔'))?.replace(/^.*항목: /, ', 빈칸: ').replace(/\. 관련.*/, '') ?? ''}`);
     } catch (e) { console.error(`${q}: ${e.message}`); process.exitCode = 1; }
   }
+  await updateRisk(done);
   await import('../build.mjs');
 }

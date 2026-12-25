@@ -1,7 +1,7 @@
 import { isNum, num, pct, times, won, jo, pp, signedPct, josa, DASH } from './format.js';
 import { h, chart, showTip, hideTip } from './charts.js';
 import { breakEven, div } from './calc.js';
-import { buildModel, scenario, SCENARIOS, YEARS, costOfCapital, valueWith, impliedMargin, rimWith, anchors } from './model.js';
+import { buildModel, scenario, SCENARIOS, YEARS, costOfCapital, valueWith, impliedMargin, rimWith, anchors, betaRange } from './model.js';
 
 const $ = (s) => document.querySelector(s);
 const S1 = 'var(--s1)', S2 = 'var(--s2)', S3 = 'var(--s3)';
@@ -261,6 +261,38 @@ function peersBlock() {
 
 // ---------- 두 회사 비교 ----------
 let rival = null;
+/** 주가가 얼마나 흔들렸는지, 그리고 베타를 정확히 모른다는 사실이 주당 가치를 얼마나 바꾸는지 */
+function secRisk() {
+  const c = company(), k = c.risk, id = 'risk', title = '주가 위험';
+  if (!k) return section(id, title, '1년 치 주가 기록이 없는 회사라 계산하지 않았습니다.');
+  const day = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`, w = k.weekly, cats = w.map((x) => x[0]);
+  const tick = (d, i) => (i === 0 || d.slice(0, 7) !== cats[i - 1].slice(0, 7) ? `${+d.slice(5, 7)}월` : null);
+  const line = (t, note, a, b, extra) => chart({ title: t, note, kind: 'line', cats, tick, fmt: (v) => pct(v), axis: pctAxis, series: [{ name: c.name, color: S1, values: w.map((x) => x[a]) }, { name: k.index, color: S2, values: w.map((x) => x[b]) }], ...extra });
+  const s = { ...c.assumptions, ...scenario(model, 'mid') }, b = k.beta, rows = betaRange(model, s), per = (v) => (!isNum(v) ? '계산 불가' : v > 0 ? won(Math.round(v / 100) * 100) : '0원 아래');
+  const own = { name: '지금 가정', raw: null, beta: s.beta, wacc: costOfCapital(model, s).wacc, perShare: valueWith(model, s).perShare ?? null };
+  const ends = rows ? [rows[2].perShare, rows[0].perShare] : [], moves = ['down', 'keep'].map((key) => valueWith(model, { ...c.assumptions, ...scenario(model, key) }).perShare);
+  const spread = (v) => (v.every((x) => isNum(x) && x > 0) ? Math.abs(v[0] - v[1]) : null), byBeta = spread(ends), byMargin = spread(moves);
+  const loose = b && b.lo <= 0 && b.hi >= 0;
+  const say = !b ? '수익률이 모자라 베타를 추정하지 않았습니다.'
+    : ends.every(isNum) && ends.every((x) => x > 0) ? `베타가 오차범위 안에서만 움직여도 주당 가치는 ${per(ends[0])}에서 ${per(ends[1])}까지 달라집니다.${byBeta != null && byMargin != null ? ` 이익률 시나리오를 바꿀 때의 폭(${per(byMargin)})${byBeta < byMargin ? '보다는 작습니다' : '보다도 큽니다'}.` : ''}`
+      : '중간 시나리오에서 주당 가치가 0원 아래이거나 계산되지 않아, 할인율이 움직이는 폭만 봅니다.';
+  return section(id, title, `최근 1년 동안 고점에서 최대 ${pct(-k.mdd)} 떨어졌습니다. 같은 기간 ${k.index}의 최대 하락은 ${pct(-k.indexMdd)}입니다.`,
+    facts([['변동성 (연)', pct(k.vol), `${k.index} ${pct(k.indexVol)}`], ['최대낙폭', pct(k.mdd), `${day(k.peak)} 고점, ${day(k.trough)} 저점`],
+      ['하루 VaR (95%)', pct(k.var95), `이보다 더 떨어진 날의 평균 ${pct(k.cvar95)}`], ['베타', b ? num(b.b, 2) : DASH, b ? `95% 오차범위 ${num(b.lo, 2)}~${num(b.hi, 2)}` : null]], 'four'),
+    h('p', { class: 'small note' }, `${k.from}부터 ${k.to}까지 거래일 ${k.days}일의 실제 하루 수익률로 구했습니다. 하루 VaR는 20거래일에 하루꼴로 이보다 더 떨어졌다는 뜻입니다. 지난 1년의 기록이며 앞으로의 손실 한도가 아닙니다.`),
+    h('div', { class: 'grid', style: 'margin-top:28px' }, line('고점에서 얼마나 내려왔나', '1년 안의 최고 종가 대비. 한 주에서 가장 낮은 값', 1, 2, { zero: true }), line('변동성은 어떻게 변했나', '직전 60거래일로 구한 연 변동성', 3, 4, { zero: true })),
+    h('div', { style: 'margin-top:36px' }, h('h3', {}, '베타 오차가 주당 가치에 주는 폭'), h('p', { style: 'margin-top:6px;max-width:46em' }, say),
+      rows ? table(['', '회귀 베타', '넣은 베타', '할인율', '주당 가치'], [...rows, own].map((r) => [r.name, r.raw == null ? '' : num(r.raw, 2), num(r.beta, 2), pct(r.wacc), per(r.perShare)]), 'num beta') : null,
+      h('p', { class: 'small note' }, `중간 시나리오에서 베타만 바꾼 값입니다. 회귀 베타를 시장 평균 1 쪽으로 3분의 1 당긴 수정베타를 넣었고, 마지막 줄은 가치평가에서 쓰는 가정입니다.${rows && (s.beta < rows[0].beta || s.beta > rows[2].beta) ? ' 그 베타는 수정하지 않았거나 다른 방법으로 구한 값이라 이 범위 밖에 있습니다.' : ''}`),
+      loose ? h('p', { class: 'note' }, '오차범위에 0이 들어 있습니다. 지난 1년은 시장과 거의 따로 움직여서, 이 베타로 구한 할인율은 믿기 어렵습니다. 가치평가에서 베타를 1로 바꾼 결과도 함께 보세요.') : null,
+      h('details', {}, h('summary', {}, '계산 방법 보기'), h('ul', { class: 'limits small' }, [
+        '변동성은 하루 수익률의 표준편차에 √252를 곱했습니다. 배당은 수익률에 넣지 않았습니다.',
+        '최대낙폭은 종가 기준이라 장중 저점은 들어 있지 않습니다. 1년 전보다 더 이른 고점도 보지 않습니다.',
+        `VaR는 실제 수익률의 하위 5% 경계이고, 옆에 적은 평균은 그 경계 아래만 평균한 CVaR입니다. 1년 치라 하위 5%는 ${Math.ceil(k.days * 0.05)}일 남짓뿐입니다.`,
+        ...(b ? [`베타는 ${k.index} 주간 수익률 ${b.n}개에 회귀한 기울기입니다. 이 회사 주가 움직임의 ${pct(b.r2, 0)}를 ${k.index}로 설명합니다. 오차범위는 이분산에 강건한 White 표준오차 ${num(b.se, 2)}로 구한 95% 신뢰구간입니다.`] : []),
+      ].map((t) => h('li', {}, t))))));
+}
+
 function secCompare() {
   const others = names().filter((n) => n !== store.current);
   if (!others.includes(rival)) rival = others[0] ?? null;
@@ -275,7 +307,7 @@ function secCompare() {
       ['주가에 담긴 5년 뒤 이익률', (p) => (isNum(p.im) ? pct(p.im) : DASH)], ['지금 영업이익률', (p) => pct(p.r.operatingMargin)], ['과거 평균 영업이익률', (p) => pct(anchors(p.m).margin[0])],
       ['중간 시나리오 가치 ÷ 주가', (p) => (isNum(p.v) && price(p) > 0 ? times(p.v / price(p)) : DASH)], ['시가총액', (p) => jo(p.m.mult.marketCap, 0)], ['PER', (p) => times(p.m.mult.per, 1)], ['PBR', (p) => times(p.m.mult.pbr, 1)], ['EV/EBITDA', (p) => times(p.m.mult.evEbitda, 1)],
       ['ROE', (p) => pct(p.r.roe)], ['ROIC', (p) => pct(p.r.roic)], ['할인율 (WACC)', (p) => pct(p.w)], ['부채비율 (자본 기준)', (p) => pct(p.r.debtToEquity, 0)], ['순현금', (p) => jo(isNum(p.r.netDebt) ? -p.r.netDebt : null, 0)],
-      ['현금전환주기', (p) => day(p.r.ccc)], ['투자 ÷ 매출', (p) => pct(p.r.capexToRevenue)], ['잉여현금흐름', (p) => jo(p.r.fcf, 0)],
+      ['최대낙폭 (1년)', (p) => pct(p.m.c.risk?.mdd)], ['변동성 (연)', (p) => pct(p.m.c.risk?.vol)], ['현금전환주기', (p) => day(p.r.ccc)], ['투자 ÷ 매출', (p) => pct(p.r.capexToRevenue)], ['잉여현금흐름', (p) => jo(p.r.fcf, 0)],
     ];
     const same = pair[0].m.last.label === pair[1].m.last.label;
     const top = pair.every((p) => isNum(p.im)) ? h('p', { class: 'lead2' }, `지금 주가에 담긴 5년 뒤 영업이익률은 ${pair.map((p) => `${p.n} ${pct(p.im)}`).join(', ')}입니다. 지금 이익률은 각각 ${pair.map((p) => pct(p.r.operatingMargin)).join(', ')}입니다.`) : null;
@@ -284,7 +316,7 @@ function secCompare() {
       h('p', { class: 'small note' }, `${same ? '' : `기준 시점이 다릅니다: ${pair.map((p) => `${p.n} ${p.m.last.label}`).join(', ')}. `}할인율은 회사마다 저장된 가정을 쓰고, 가치는 중간 시나리오로 계산했습니다.`)].filter(Boolean));
   };
   draw();
-  const pick = others.length > 1 ? h('label', { class: 'field', style: 'max-width:320px' }, '비교할 회사', h('select', { id: 'rival', onchange: (e) => { rival = e.target.value; draw(); } }, others.map((n) => h('option', { value: n, selected: n === rival }, n)))) : null;
+  const pick = others.length > 1 ? h('div', { style: 'margin-bottom:20px' }, h('label', { class: 'field', style: 'max-width:320px' }, '비교할 회사', h('select', { id: 'rival', onchange: (e) => { rival = e.target.value; draw(); } }, others.map((n) => h('option', { value: n, selected: n === rival }, n))))) : null;
   return section('compare', others.length > 1 ? '다른 회사와 비교' : `${rival}${josa(rival, '과', '와').slice(rival.length)} 비교`, null, pick, body);
 }
 
@@ -368,7 +400,7 @@ function secSources() {
 }
 
 // ---------- 그리기 ----------
-const SECTIONS = [['results', '실적', secResults], ['profit', '수익성', secProfit], ['safety', '안정성', secSafety], ['activity', '활동성', secActivity], ['cash', '현금흐름', secCash], ['breakeven', '손익분기점', secBreakeven], ['value', '가치평가', secValue], ['compare', '비교', secCompare], ['edit', '자료 편집', secEdit], ['sources', '출처', secSources]];
+const SECTIONS = [['results', '실적', secResults], ['profit', '수익성', secProfit], ['safety', '안정성', secSafety], ['activity', '활동성', secActivity], ['cash', '현금흐름', secCash], ['breakeven', '손익분기점', secBreakeven], ['value', '가치평가', secValue], ['risk', '주가 위험', secRisk], ['compare', '비교', secCompare], ['edit', '자료 편집', secEdit], ['sources', '출처', secSources]];
 /** skip에 든 섹션은 건드리지 않는다. 입력 중인 칸의 초점과 표의 스크롤 위치를 지키기 위해서다. */
 function render(skip = []) {
   hideTip(); renderTop(); document.title = `${company().name} 기업 분석`;

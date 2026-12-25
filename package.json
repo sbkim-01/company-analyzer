@@ -6,6 +6,7 @@
   "description": "재무제표와 주가로 기업을 분석하는 한 장짜리 웹페이지",
   "scripts": {
     "add": "node --env-file-if-exists=.env tools/add.mjs",
+    "risk": "node tools/risk.mjs",
     "build": "node build.mjs",
     "test": "node --test"
   }

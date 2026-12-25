@@ -1,4 +1,4 @@
-import { ratios, restructure, multiples, capm, wacc, dcf, rim, solve, path, distress, checkIdentities, div } from './calc.js';
+import { ratios, restructure, multiples, capm, wacc, dcf, rim, solve, path, distress, checkIdentities, div, adjustBeta } from './calc.js';
 
 import { isNum } from './format.js';
 
@@ -63,6 +63,16 @@ export function valueWith(m, s, over = {}) {
 
 /** 현재 주가를 정당화하는 5년 뒤 영업이익률 */
 export const impliedMargin = (m, s) => (isNum(m.c.market.price) ? solve((x) => { const v = valueWith(m, s, { margin: x }).perShare; return isNum(v) ? v - m.c.market.price : null; }, -0.3, 1) : null);
+
+/** 베타 오차범위가 할인율과 주당 가치를 얼마나 움직이는지. 낮은 쪽, 추정값, 높은 쪽을 모두 수정베타로 바꿔 넣는다. */
+export function betaRange(m, s) {
+  const b = m.c.risk?.beta;
+  if (!b) return null;
+  return [['낮은 쪽', b.lo], ['추정값', b.b], ['높은 쪽', b.hi]].map(([name, raw]) => {
+    const beta = adjustBeta(raw), t = { ...s, beta };
+    return { name, raw, beta, wacc: costOfCapital(m, t).wacc, perShare: valueWith(m, t).perShare ?? null };
+  });
+}
 
 /** 초과이익모형: 최근 ROE가 n년에 걸쳐 자기자본비용까지 내려온다고 본다. */
 export function rimWith(m, s, years) {

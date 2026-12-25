@@ -178,3 +178,41 @@ export function multiples({ price, prefPrice, common, pref, earnings, book, reve
   const pos = (a, b) => (b > 0 ? div(a, b) : null);
   return { marketCap, ev, per: pos(marketCap, earnings), pbr: pos(marketCap, book), psr: pos(marketCap, revenue), evEbitda: pos(ev, ebitda) };
 }
+
+// ---------- 주가 위험 ----------
+const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+/** 표본 표준편차 (n−1) */
+export const stdev = (v) => { if (v.length < 2) return null; const m = mean(v); return Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - 1)); };
+/** 단순수익률. 가격이 n개면 n−1개가 나온다. */
+export const returns = (prices) => prices.slice(1).map((p, i) => p / prices[i] - 1);
+/** 분위수. 사이 값은 직선으로 잇는다(numpy percentile과 같은 방식). */
+export function quantile(v, q) {
+  if (!v.length) return null;
+  const s = [...v].sort((a, b) => a - b), k = (s.length - 1) * q, i = Math.floor(k);
+  return s[i] + (k - i) * ((s[i + 1] ?? s[i]) - s[i]);
+}
+/** 역사적 VaR와 CVaR. 손실을 양수로 적는다. */
+export function valueAtRisk(r, level = 0.95) {
+  const q = quantile(r, 1 - level);
+  return q == null ? null : { var: -q, cvar: -mean(r.filter((x) => x <= q)) };
+}
+/** 그때까지의 최고가에서 얼마나 내려와 있는지. mdd는 그 가운데 가장 깊은 값이고 peak·trough는 그 고점과 저점의 자리다. */
+export function drawdown(prices) {
+  let top = 0, mdd = 0, peak = 0, trough = 0;
+  const path = prices.map((p, i) => { if (p > prices[top]) top = i; const d = p / prices[top] - 1; if (d < mdd) { mdd = d; peak = top; trough = i; } return d; });
+  return { path, mdd, peak, trough };
+}
+/** 95% 신뢰구간에 쓰는 t값. 자유도 30 이상에서 소수 셋째 자리까지 맞는 근사식이다. */
+export const t95 = (df) => { const z = 1.959964; return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2); };
+/** 시장수익률(x)에 주식수익률(y)을 회귀한다. 표준오차는 이분산에 강건한 White 방식(HC1)이다. 관측치가 30개에 못 미치면 null. */
+export function regress(x, y) {
+  const n = x.length;
+  if (n < 30 || y.length !== n) return null;
+  const mx = mean(x), my = mean(y), sxx = x.reduce((s, v) => s + (v - mx) ** 2, 0);
+  if (!(sxx > 0)) return null;
+  const b = x.reduce((s, v, i) => s + (v - mx) * (y[i] - my), 0) / sxx, e = x.map((v, i) => y[i] - my - b * (v - mx));
+  const se = Math.sqrt((x.reduce((s, v, i) => s + ((v - mx) * e[i]) ** 2, 0) * n) / (n - 2)) / sxx, half = t95(n - 2) * se;
+  return { n, b, se, lo: b - half, hi: b + half, r2: 1 - e.reduce((s, v) => s + v * v, 0) / y.reduce((s, v) => s + (v - my) ** 2, 0) };
+}
+/** 수정베타: 과거 베타를 시장 평균 1 쪽으로 3분의 1 당긴다. */
+export const adjustBeta = (b) => (has(b) ? (b * 2 + 1) / 3 : null);

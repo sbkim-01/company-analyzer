@@ -55,7 +55,8 @@ function barPath(x, w, y0, y1) {
 }
 
 /**
- * spec: { title, note, kind:'bar'|'line', cats, series:[{name,color,values,muted}], fmt, axis, refs:[{v,label}], height, labels:'last'|'all'|'none' }
+ * spec: { title, note, kind:'bar'|'line', cats, series:[{name,color,values,muted}], fmt, axis, refs:[{v,label}], height, labels:'last'|'all'|'none', tick }
+ * tick(항목, 순서)을 주면 점이 많은 시계열로 보고 점을 찍지 않으며, 글자를 돌려준 자리에만 일정한 간격으로 가로축 이름을 쓴다.
  */
 export function chart(spec) {
   const svg = svgEl('svg', { role: 'group', 'aria-label': `${spec.title}. 화살표 키로 항목을 옮길 수 있고, 아래 표에 같은 숫자가 있습니다.`, tabindex: 0 });
@@ -90,7 +91,8 @@ export function chart(spec) {
       svg.append(svgEl('text', { x: ml - 8, y: y(t) + 4, 'text-anchor': 'end' }, axis(t)));
     }
     const tight = Math.max(...spec.cats.map((c) => c.length)) * 9.5 > slot, short = (c) => (tight ? (c.startsWith('최근') ? '최근' : c.replace('분기', '')) : c);
-    spec.cats.forEach((c, i) => svg.append(svgEl('text', { x: cx(i), y: H - 6, 'text-anchor': 'middle' }, short(c))));
+    const names = spec.cats.map((c, i) => [i, spec.tick ? spec.tick(c, i) : short(c)]).filter(([, t]) => t), every = spec.tick ? Math.ceil((34 * names.length) / (W - ml - mr)) : 1;
+    names.filter((_, k) => k % every === 0).forEach(([i, t]) => svg.append(svgEl('text', { x: cx(i), y: H - 6, 'text-anchor': 'middle' }, t)));
     const cross = svgEl('line', { y1: mt, y2: H - mb, class: 'cross', visibility: 'hidden' });
     const marks = [];
     const refs = (spec.refs || []).filter((r) => isNum(r.v)).map((r) => [
@@ -116,13 +118,13 @@ export function chart(spec) {
         let d = '', pen = false;
         s.values.forEach((v, i) => { if (!isNum(v)) { pen = false; return; } d += `${pen ? 'L' : 'M'}${cx(i)},${y(v)}`; pen = true; });
         svg.append(svgEl('path', { d, class: 'line', style: `stroke:${s.color}` }));
-        s.values.forEach((v, i) => { if (isNum(v)) svg.append(svgEl('circle', { cx: cx(i), cy: y(v), r: 4, class: 'dot', style: `fill:${s.color}`, 'data-i': i })); });
+        if (!spec.tick) s.values.forEach((v, i) => { if (isNum(v)) svg.append(svgEl('circle', { cx: cx(i), cy: y(v), r: 4, class: 'dot', style: `fill:${s.color}`, 'data-i': i })); });
         const last = s.values.findLastIndex(isNum);
         if (last >= 0) ends.push({ x: cx(last), y: y(s.values[last]), t: spec.fmt(s.values[last]) });
       });
       // 끝값 라벨은 서로 충분히 떨어져 있을 때만 붙인다
       const clear = ends.every((a, i) => ends.every((b, j) => i === j || Math.abs(a.y - b.y) > 22));
-      if (clear && spec.labels !== 'none') ends.forEach((e) => svg.append(svgEl('text', { x: e.x, y: e.y - 10, 'text-anchor': 'middle', class: 'val halo' }, e.t)));
+      if (clear && spec.labels !== 'none') ends.forEach((e) => svg.append(svgEl('text', { x: spec.tick ? W - 2 : e.x, y: spec.tick && ends.some((o) => o.y < e.y) ? e.y + 20 : e.y - 10, 'text-anchor': spec.tick ? 'end' : 'middle', class: 'val halo' }, e.t)));
       refs.forEach(([, t]) => svg.append(t));
     }
     geom = { W, ml, slot, cx, cross, marks, H };
