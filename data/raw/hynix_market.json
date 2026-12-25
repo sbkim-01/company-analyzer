@@ -1,0 +1,1745 @@
+{
+ "price": {
+  "common": {
+   "close": {
+    "value": 1178000,
+    "unit": "KRW",
+    "asOf": "2026-12-24",
+    "sourceId": "yahoo",
+    "crossCheck": [
+     "wise",
+     "tradingview"
+    ],
+    "basis": "KRX regular session",
+    "note": "No press report of this close was found."
+   },
+   "laterDisplayedPrice": {
+    "value": 1175000,
+    "unit": "KRW",
+    "asOf": "2026-12-24",
+    "sourceId": "naver",
+    "crossCheck": [
+     "daum"
+    ],
+    "note": "Read at 19:59 KST, after-hours; differs from the 15:30 close"
+   },
+   "high52w": {
+    "value": 2987000,
+    "unit": "KRW",
+    "asOf": "2026-06-25",
+    "sourceId": "yahoo",
+    "basis": "intraday",
+    "crossCheck": [
+     "naver_daily",
+     "wise",
+     "daum"
+    ],
+    "note": "Naver integration page shows 3,002,000; the date and session behind it are not given."
+   },
+   "low52w": {
+    "value": 584000,
+    "unit": "KRW",
+    "asOf": "2025-12-24",
+    "sourceId": "yahoo",
+    "basis": "intraday; drops out of a window that starts 2025-12-26, where the low is 590,000",
+    "crossCheck": [
+     "naver_daily",
+     "wise"
+    ]
+   },
+   "high52wClose": {
+    "value": 2919000,
+    "unit": "KRW",
+    "asOf": "2026-06-22",
+    "sourceId": "yahoo"
+   }
+  },
+  "preferred": {
+   "close": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null,
+    "note": "SK hynix has no preferred shares."
+   },
+   "laterDisplayedPrice": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   },
+   "high52w": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   },
+   "low52w": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   }
+  }
+ },
+ "yearEndClose": {
+  "2020": {
+   "common": {
+    "value": 118500,
+    "unit": "KRW",
+    "asOf": "2020-12-30",
+    "sourceId": "naver_daily",
+    "crossCheck": [
+     "yahoo_monthly"
+    ]
+   },
+   "preferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   }
+  },
+  "2021": {
+   "common": {
+    "value": 131000,
+    "unit": "KRW",
+    "asOf": "2021-12-30",
+    "sourceId": "naver_daily",
+    "crossCheck": [
+     "yahoo_monthly"
+    ]
+   },
+   "preferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   }
+  },
+  "2022": {
+   "common": {
+    "value": 75000,
+    "unit": "KRW",
+    "asOf": "2022-12-29",
+    "sourceId": "naver_daily",
+    "crossCheck": [
+     "yahoo_monthly"
+    ]
+   },
+   "preferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   }
+  },
+  "2023": {
+   "common": {
+    "value": 141500,
+    "unit": "KRW",
+    "asOf": "2023-12-28",
+    "sourceId": "naver_daily",
+    "crossCheck": [
+     "yahoo_monthly"
+    ]
+   },
+   "preferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   }
+  },
+  "2024": {
+   "common": {
+    "value": 173900,
+    "unit": "KRW",
+    "asOf": "2024-12-30",
+    "sourceId": "naver_daily",
+    "crossCheck": [
+     "yahoo_monthly"
+    ]
+   },
+   "preferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   }
+  },
+  "2025": {
+   "common": {
+    "value": 651000,
+    "unit": "KRW",
+    "asOf": "2025-12-30",
+    "sourceId": "naver_daily",
+    "crossCheck": [
+     "yahoo_monthly"
+    ]
+   },
+   "preferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   }
+  }
+ },
+ "shares": {
+  "latest": {
+   "commonIssued": {
+    "value": 706799093,
+    "unit": "shares",
+    "asOf": "2026-12-24",
+    "sourceId": "daum",
+    "crossCheck": [
+     "q3_26",
+     "wise"
+    ],
+    "note": "730,492,365 at 30 Sep 2026 less 23,693,272 cancelled on 5 Nov 2026"
+   },
+   "preferredIssued": {
+    "value": 0,
+    "unit": "shares",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "commonTreasury": {
+    "value": 17937620,
+    "unit": "shares",
+    "asOf": "2026-12-16",
+    "sourceId": "q3_26",
+    "calculated": true,
+    "crossCheck": [
+     "wise"
+    ],
+    "note": "1,625,769 left after the 5 Nov cancellation (Q3 report) + 16,311,851 bought from 29 Oct to 16 Dec 2026 (press reports of the acquisition result filing, dealsite_bb2). WiseReport shows 17,951,370 on 2026-12-24. About half of the second purchase is meant for employee compensation, so those shares may come back into circulation."
+   },
+   "preferredTreasury": {
+    "value": 0,
+    "unit": "shares",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   }
+  },
+  "quarterEnd2026q3": {
+   "commonIssued": {
+    "value": 730492365,
+    "unit": "shares",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "preferredIssued": {
+    "value": 0,
+    "unit": "shares",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "commonTreasury": {
+    "value": 19375769,
+    "unit": "shares",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "preferredTreasury": {
+    "value": 0,
+    "unit": "shares",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "commonOutstanding": {
+    "value": 711116596,
+    "unit": "shares",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26",
+    "calculated": true
+   },
+   "preferredOutstanding": {
+    "value": 0,
+    "unit": "shares",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26",
+    "calculated": true
+   }
+  },
+  "halfYear2026": {
+   "commonIssued": {
+    "value": 712702365,
+    "unit": "shares",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26"
+   },
+   "preferredIssued": {
+    "value": 0,
+    "unit": "shares",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26"
+   },
+   "commonTreasury": {
+    "value": 1626865,
+    "unit": "shares",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26"
+   },
+   "preferredTreasury": {
+    "value": 0,
+    "unit": "shares",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26"
+   },
+   "commonOutstanding": {
+    "value": 711075500,
+    "unit": "shares",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26",
+    "calculated": true
+   },
+   "preferredOutstanding": {
+    "value": 0,
+    "unit": "shares",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26",
+    "calculated": true
+   }
+  },
+  "yearEnd": {
+   "2020": {
+    "commonIssued": {
+     "value": 728002365,
+     "unit": "shares",
+     "asOf": "2020-12-31",
+     "sourceId": "fy20"
+    },
+    "preferredIssued": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2020-12-31",
+     "sourceId": "fy20"
+    },
+    "commonTreasury": {
+     "value": 44000570,
+     "unit": "shares",
+     "asOf": "2020-12-31",
+     "sourceId": "fy20"
+    },
+    "preferredTreasury": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2020-12-31",
+     "sourceId": "fy20"
+    },
+    "commonOutstanding": {
+     "value": 684001795,
+     "unit": "shares",
+     "asOf": "2020-12-31",
+     "sourceId": "fy20",
+     "calculated": true
+    },
+    "preferredOutstanding": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2020-12-31",
+     "sourceId": "fy20",
+     "calculated": true
+    }
+   },
+   "2021": {
+    "commonIssued": {
+     "value": 728002365,
+     "unit": "shares",
+     "asOf": "2021-12-31",
+     "sourceId": "fy21"
+    },
+    "preferredIssued": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2021-12-31",
+     "sourceId": "fy21"
+    },
+    "commonTreasury": {
+     "value": 40381692,
+     "unit": "shares",
+     "asOf": "2021-12-31",
+     "sourceId": "fy21"
+    },
+    "preferredTreasury": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2021-12-31",
+     "sourceId": "fy21"
+    },
+    "commonOutstanding": {
+     "value": 687620673,
+     "unit": "shares",
+     "asOf": "2021-12-31",
+     "sourceId": "fy21",
+     "calculated": true
+    },
+    "preferredOutstanding": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2021-12-31",
+     "sourceId": "fy21",
+     "calculated": true
+    }
+   },
+   "2022": {
+    "commonIssued": {
+     "value": 728002365,
+     "unit": "shares",
+     "asOf": "2022-12-31",
+     "sourceId": "fy22"
+    },
+    "preferredIssued": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2022-12-31",
+     "sourceId": "fy22"
+    },
+    "commonTreasury": {
+     "value": 40351325,
+     "unit": "shares",
+     "asOf": "2022-12-31",
+     "sourceId": "fy22"
+    },
+    "preferredTreasury": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2022-12-31",
+     "sourceId": "fy22"
+    },
+    "commonOutstanding": {
+     "value": 687651040,
+     "unit": "shares",
+     "asOf": "2022-12-31",
+     "sourceId": "fy22",
+     "calculated": true
+    },
+    "preferredOutstanding": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2022-12-31",
+     "sourceId": "fy22",
+     "calculated": true
+    }
+   },
+   "2023": {
+    "commonIssued": {
+     "value": 728002365,
+     "unit": "shares",
+     "asOf": "2023-12-31",
+     "sourceId": "fy23"
+    },
+    "preferredIssued": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2023-12-31",
+     "sourceId": "fy23"
+    },
+    "commonTreasury": {
+     "value": 39863716,
+     "unit": "shares",
+     "asOf": "2023-12-31",
+     "sourceId": "fy23"
+    },
+    "preferredTreasury": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2023-12-31",
+     "sourceId": "fy23"
+    },
+    "commonOutstanding": {
+     "value": 688138649,
+     "unit": "shares",
+     "asOf": "2023-12-31",
+     "sourceId": "fy23",
+     "calculated": true
+    },
+    "preferredOutstanding": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2023-12-31",
+     "sourceId": "fy23",
+     "calculated": true
+    }
+   },
+   "2024": {
+    "commonIssued": {
+     "value": 728002365,
+     "unit": "shares",
+     "asOf": "2024-12-31",
+     "sourceId": "fy24"
+    },
+    "preferredIssued": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2024-12-31",
+     "sourceId": "fy24"
+    },
+    "commonTreasury": {
+     "value": 38963634,
+     "unit": "shares",
+     "asOf": "2024-12-31",
+     "sourceId": "fy24"
+    },
+    "preferredTreasury": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2024-12-31",
+     "sourceId": "fy24"
+    },
+    "commonOutstanding": {
+     "value": 689038731,
+     "unit": "shares",
+     "asOf": "2024-12-31",
+     "sourceId": "fy24",
+     "calculated": true
+    },
+    "preferredOutstanding": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2024-12-31",
+     "sourceId": "fy24",
+     "calculated": true
+    }
+   },
+   "2025": {
+    "commonIssued": {
+     "value": 728002365,
+     "unit": "shares",
+     "asOf": "2025-12-31",
+     "sourceId": "fy25"
+    },
+    "preferredIssued": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2025-12-31",
+     "sourceId": "fy25"
+    },
+    "commonTreasury": {
+     "value": 26310845,
+     "unit": "shares",
+     "asOf": "2025-12-31",
+     "sourceId": "fy25"
+    },
+    "preferredTreasury": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2025-12-31",
+     "sourceId": "fy25"
+    },
+    "commonOutstanding": {
+     "value": 701691520,
+     "unit": "shares",
+     "asOf": "2025-12-31",
+     "sourceId": "fy25",
+     "calculated": true
+    },
+    "preferredOutstanding": {
+     "value": 0,
+     "unit": "shares",
+     "asOf": "2025-12-31",
+     "sourceId": "fy25",
+     "calculated": true
+    }
+   }
+  },
+  "dilutive": {
+   "value": 568732,
+   "unit": "shares",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "calculated": true,
+   "note": "Q3 2026 three-month EPS note: 722,354,370 diluted less 721,785,638 basic weighted average shares"
+  },
+  "issues": [
+   {
+    "date": "2026-07-29",
+    "common": 17790000,
+    "issuePriceWon": 2242301,
+    "equityIncrease": 39142782,
+    "note": "Third-party allotment for the US ADR listing: 177,900,000 ADSs at USD 149. Before quarter end, so already in cash and share count.",
+    "sourceId": "q3_26",
+    "crossCheck": [
+     "sec_f1",
+     "newsis_adr"
+    ]
+   }
+  ],
+  "cancellations": [
+   {
+    "date": "2026-02-09",
+    "common": 15300000,
+    "preferred": 0,
+    "sourceId": "q3_26"
+   },
+   {
+    "date": "2026-11-05",
+    "common": 23693272,
+    "preferred": 0,
+    "sourceId": "q3_26"
+   }
+  ],
+  "exchangeableBondDeliveries": {
+   "note": "2023 exchangeable bonds of USD 1.7bn: 20,560,302 treasury shares delivered; nothing outstanding at 30 Sep 2026",
+   "sourceId": "q3_26"
+  },
+  "splits": []
+ },
+ "dividends": {
+  "2020": {
+   "dpsCommon": {
+    "value": 1170,
+    "unit": "KRW",
+    "asOf": "2020-12-31",
+    "sourceId": "fy20"
+   },
+   "dpsPreferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   },
+   "total": {
+    "value": 800282,
+    "unit": "KRW million",
+    "asOf": "2020-12-31",
+    "sourceId": "fy20"
+   }
+  },
+  "2021": {
+   "dpsCommon": {
+    "value": 1540,
+    "unit": "KRW",
+    "asOf": "2021-12-31",
+    "sourceId": "fy21"
+   },
+   "dpsPreferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   },
+   "total": {
+    "value": 1058936,
+    "unit": "KRW million",
+    "asOf": "2021-12-31",
+    "sourceId": "fy21"
+   }
+  },
+  "2022": {
+   "dpsCommon": {
+    "value": 1200,
+    "unit": "KRW",
+    "asOf": "2022-12-31",
+    "sourceId": "fy22"
+   },
+   "dpsPreferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   },
+   "total": {
+    "value": 825181,
+    "unit": "KRW million",
+    "asOf": "2022-12-31",
+    "sourceId": "fy22"
+   }
+  },
+  "2023": {
+   "dpsCommon": {
+    "value": 1200,
+    "unit": "KRW",
+    "asOf": "2023-12-31",
+    "sourceId": "fy23"
+   },
+   "dpsPreferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   },
+   "total": {
+    "value": 825721,
+    "unit": "KRW million",
+    "asOf": "2023-12-31",
+    "sourceId": "fy23"
+   }
+  },
+  "2024": {
+   "dpsCommon": {
+    "value": 2204,
+    "unit": "KRW",
+    "asOf": "2024-12-31",
+    "sourceId": "q3_26"
+   },
+   "dpsPreferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   },
+   "total": {
+    "value": 1520091,
+    "unit": "KRW million",
+    "asOf": "2024-12-31",
+    "sourceId": "q3_26"
+   }
+  },
+  "2025": {
+   "dpsCommon": {
+    "value": 3000,
+    "unit": "KRW",
+    "asOf": "2025-12-31",
+    "sourceId": "q3_26"
+   },
+   "dpsPreferred": {
+    "value": null,
+    "unit": "KRW",
+    "asOf": null,
+    "sourceId": null
+   },
+   "total": {
+    "value": 2104944,
+    "unit": "KRW million",
+    "asOf": "2025-12-31",
+    "sourceId": "q3_26"
+   }
+  },
+  "2026_9M": {
+   "dpsCommon": {
+    "value": 20750,
+    "unit": "KRW",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "total": {
+    "value": 14641981,
+    "unit": "KRW million",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "byQuarter": [
+    375,
+    375,
+    20000
+   ],
+   "note": "Q3 dividend = 10,000 earnings-based + 10,000 special dividend tied to Kioxia gains (company press release). Year-end dividend not decided."
+  }
+ },
+ "beta": [
+  {
+   "value": 1.72,
+   "unit": "x",
+   "asOf": "2026-12-24",
+   "sourceId": "wise",
+   "method": "52-week; index not named on the page"
+  },
+  {
+   "value": 1.73,
+   "unit": "x",
+   "asOf": "2026-12-24",
+   "sourceId": "tradingview",
+   "method": "1 year; index not checked"
+  },
+  {
+   "value": null,
+   "unit": "x",
+   "asOf": null,
+   "sourceId": "sa_hynix",
+   "method": "5 years",
+   "note": "StockAnalysis returned a bot check; not bypassed"
+  },
+  {
+   "value": 1.8,
+   "unit": "x",
+   "asOf": "2026-12-24",
+   "sourceId": "yahoo_monthly",
+   "calculated": true,
+   "method": "Own calculation from Yahoo prices vs KOSPI (^KS11), 61 monthly returns. Last period is partial."
+  }
+ ],
+ "rates": {
+  "ktb3y": {
+   "value": 3.456,
+   "unit": "%",
+   "asOf": "2026-12-24",
+   "sourceId": "specialtimes",
+   "crossCheck": [
+    "betanews",
+    "dailypop"
+   ]
+  },
+  "ktb10y": {
+   "value": 3.642,
+   "unit": "%",
+   "asOf": "2026-12-24",
+   "sourceId": "specialtimes"
+  },
+  "corpAAminus3y": {
+   "value": 4.143,
+   "unit": "%",
+   "asOf": "2026-12-24",
+   "sourceId": "dailypop"
+  },
+  "erp": [
+   {
+    "value": 4.81,
+    "unit": "%",
+    "asOf": "2026-07",
+    "sourceId": "damo_jul",
+    "method": "Total ERP, rating-based: mature market 4.20 + country risk 0.61; CDS-based 4.65"
+   },
+   {
+    "value": 4.87,
+    "unit": "%",
+    "asOf": "2026-01-05",
+    "sourceId": "damo_jan",
+    "method": "Total ERP, rating-based: mature market 4.23 + country risk 0.64; CDS-based 4.53"
+   },
+   {
+    "value": 8.167,
+    "unit": "%",
+    "asOf": "2026-01",
+    "sourceId": "kicpa",
+    "method": "KICPA survey of 864 valuation professionals, point estimate; range-based 8.383; measured values ran 3.84 to 12.74"
+   }
+  ]
+ },
+ "tax": {
+  "2025": {
+   "national": {
+    "value": 24,
+    "unit": "%",
+    "asOf": "2025",
+    "sourceId": "taxnet"
+   },
+   "inclLocal": {
+    "value": 26.4,
+    "unit": "%",
+    "asOf": "2025",
+    "sourceId": "taxnet",
+    "calculated": true
+   },
+   "bracket": "Top marginal rate, taxable income above KRW 300bn"
+  },
+  "2026": {
+   "national": {
+    "value": 25,
+    "unit": "%",
+    "asOf": "2026",
+    "sourceId": "taxnet"
+   },
+   "inclLocal": {
+    "value": 27.5,
+    "unit": "%",
+    "asOf": "2026",
+    "sourceId": "taxnet",
+    "calculated": true
+   },
+   "bracket": "Top marginal rate, taxable income above KRW 300bn"
+  }
+ },
+ "quarters": {
+  "2025Q4": {
+   "revenue": {
+    "value": 32826653,
+    "unit": "KRW million",
+    "asOf": "2025-12-31",
+    "sourceId": "fy25",
+    "calculated": true,
+    "note": "FY2025 minus 9M 2025"
+   },
+   "operatingProfit": {
+    "value": 19169574,
+    "unit": "KRW million",
+    "asOf": "2025-12-31",
+    "sourceId": "fy25",
+    "calculated": true,
+    "note": "FY2025 minus 9M 2025"
+   },
+   "netIncome": {
+    "value": 15245953,
+    "unit": "KRW million",
+    "asOf": "2025-12-31",
+    "sourceId": "fy25",
+    "calculated": true,
+    "note": "FY2025 minus 9M 2025"
+   },
+   "netIncomeControlling": {
+    "value": 15219783,
+    "unit": "KRW million",
+    "asOf": "2025-12-31",
+    "sourceId": "fy25",
+    "calculated": true,
+    "note": "FY2025 minus 9M 2025"
+   }
+  },
+  "2026Q1": {
+   "revenue": {
+    "value": 52576287,
+    "unit": "KRW million",
+    "asOf": "2026-03-31",
+    "sourceId": "q1_26"
+   },
+   "operatingProfit": {
+    "value": 37610283,
+    "unit": "KRW million",
+    "asOf": "2026-03-31",
+    "sourceId": "q1_26"
+   },
+   "netIncome": {
+    "value": 40345909,
+    "unit": "KRW million",
+    "asOf": "2026-03-31",
+    "sourceId": "q1_26"
+   },
+   "netIncomeControlling": {
+    "value": 40330176,
+    "unit": "KRW million",
+    "asOf": "2026-03-31",
+    "sourceId": "q1_26"
+   }
+  },
+  "2026Q2": {
+   "revenue": {
+    "value": 79318746,
+    "unit": "KRW million",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26"
+   },
+   "operatingProfit": {
+    "value": 60542608,
+    "unit": "KRW million",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26"
+   },
+   "netIncome": {
+    "value": 93922593,
+    "unit": "KRW million",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26"
+   },
+   "netIncomeControlling": {
+    "value": 93820236,
+    "unit": "KRW million",
+    "asOf": "2026-06-30",
+    "sourceId": "h1_26"
+   }
+  },
+  "2026Q3": {
+   "revenue": {
+    "value": 104615483,
+    "unit": "KRW million",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "operatingProfit": {
+    "value": 83333818,
+    "unit": "KRW million",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "netIncome": {
+    "value": 39775593,
+    "unit": "KRW million",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   },
+   "netIncomeControlling": {
+    "value": 39534392,
+    "unit": "KRW million",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26"
+   }
+  }
+ },
+ "ttm": {
+  "revenue": {
+   "value": 269337169,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "calculated": true
+  },
+  "operatingProfit": {
+   "value": 200656283,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "calculated": true
+  },
+  "netIncome": {
+   "value": 189290048,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "calculated": true
+  },
+  "netIncomeControlling": {
+   "value": 188904587,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "calculated": true
+  },
+  "epsBasicCommon": {
+   "value": 265685,
+   "unit": "KRW",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "calculated": true,
+   "note": "Sum of period EPS; share counts differ by period"
+  }
+ },
+ "balanceSheet": {
+  "cash": {
+   "value": 38324414,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  },
+  "shortTermFinancialInstruments": {
+   "value": 37925282,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  },
+  "shortTermInvestments": {
+   "value": 38209906,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  },
+  "shortTermBorrowings": {
+   "value": 1333255,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  },
+  "currentPortionLongTermDebt": {
+   "value": 3687416,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  },
+  "bonds": {
+   "value": 9649035,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  },
+  "longTermBorrowings": {
+   "value": 3458055,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  },
+  "equityControlling": {
+   "value": 308494939,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  },
+  "nonControllingInterests": {
+   "value": 592642,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26"
+  }
+ },
+ "valuationBridge": {
+  "asOf": "2026-09-30",
+  "postBalanceOutflow": {
+   "total": {
+    "value": 45273766,
+    "unit": "KRW million",
+    "asOf": "2026-12-24",
+    "sourceId": "q3_26",
+    "calculated": true,
+    "note": "Use with the post-buyback share count (706,799,093 - 17,937,620)"
+   },
+   "items": [
+    {
+     "value": 14103466,
+     "unit": "KRW million",
+     "asOf": "2026-10-28",
+     "sourceId": "q3_26",
+     "name": "Q3 2026 dividend, 20,000 won a share, record date 30 Nov",
+     "note": "The filing says the final total depends on shares at the record date; it may be a little lower."
+    },
+    {
+     "value": 11162600,
+     "unit": "KRW million",
+     "asOf": "2026-10-21",
+     "sourceId": "q3_26",
+     "calculated": true,
+     "name": "Rest of the first buyback",
+     "note": "40,004,339 total less 28,841,739 cash paid by 30 Sep. 2,134,701 of it may already be in payables (equity statement shows 30,976,440 acquired), so up to that much could be counted twice if payables are also deducted."
+    },
+    {
+     "value": 20007700,
+     "unit": "KRW million",
+     "asOf": "2026-12-16",
+     "sourceId": "dealsite_bb2",
+     "crossCheck": [
+      "yna_bb2"
+     ],
+     "name": "Second buyback, 16,311,851 shares",
+     "note": "Press figure, rounded"
+    }
+   ]
+  },
+  "notIncluded": [
+   "Further buybacks implied by the plan announced for FY2026 (60tn or more including cancellation): press reports say 10tn or more remains, not yet resolved.",
+   "Penguin Solutions preferred shares bought on 29 Oct 2026 for USD 377,162,666: cash became another asset."
+  ],
+  "otherFinancial": {
+   "total": {
+    "value": 88748361,
+    "unit": "KRW million",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26",
+    "calculated": true
+   },
+   "items": [
+    {
+     "value": 83998379,
+     "unit": "KRW million",
+     "asOf": "2026-09-30",
+     "sourceId": "q3_26",
+     "name": "Long-term investment assets (장기투자자산), FVTPL",
+     "note": "Level 2 80,652,706; Level 3 3,345,673"
+    },
+    {
+     "value": 3516600,
+     "unit": "KRW million",
+     "asOf": "2026-09-30",
+     "sourceId": "q3_26",
+     "name": "Other non-current financial assets (기타금융자산)",
+     "note": "Mostly at amortised cost"
+    },
+    {
+     "value": 1233382,
+     "unit": "KRW million",
+     "asOf": "2026-09-30",
+     "sourceId": "q3_26",
+     "name": "Associates and joint ventures"
+    }
+   ],
+   "associates": [
+    {
+     "name": "SK China",
+     "value": 445063
+    },
+    {
+     "name": "SK South East Asia Investment",
+     "value": 388830
+    },
+    {
+     "name": "SiFive",
+     "value": 35376
+    },
+    {
+     "name": "Wuxi Xinfa",
+     "value": 45259
+    },
+    {
+     "name": "Other associates",
+     "value": 138632
+    },
+    {
+     "name": "HITECH Semiconductor (Wuxi)",
+     "value": 133352
+    },
+    {
+     "name": "SK hynix system ic (Wuxi)",
+     "value": 0
+    },
+    {
+     "name": "Semiconductor growth fund",
+     "value": 6076
+    },
+    {
+     "name": "System semiconductor fund",
+     "value": 20172
+    },
+    {
+     "name": "Other joint ventures",
+     "value": 20622
+    }
+   ],
+   "excluded": "Non-current receivables of 304,142 are operating items and are left out."
+  },
+  "kioxia": {
+   "carryingAmount": {
+    "value": null,
+    "unit": "KRW million",
+    "asOf": "2026-09-30",
+    "sourceId": null,
+    "note": "Not separately disclosed in the Q3 2026 report"
+   },
+   "history": [
+    {
+     "value": 6746627,
+     "unit": "KRW million",
+     "asOf": "2025-12-31",
+     "sourceId": "fy25",
+     "name": "SPC2 (BCPE Pangea Cayman2) convertible bonds"
+    },
+    {
+     "value": 66077210,
+     "unit": "KRW million",
+     "asOf": "2026-06-30",
+     "sourceId": "h1_26",
+     "name": "SPC2 convertible bonds"
+    },
+    {
+     "value": 7405240,
+     "unit": "KRW million",
+     "asOf": "2025-12-31",
+     "sourceId": "fy25",
+     "name": "SPC1 (BCPE Pangea Intermediate) stake, disposed of in H1 2026"
+    }
+   ],
+   "level3Reclassified": {
+    "value": 36266121,
+    "unit": "KRW million",
+    "asOf": "2026-09-30",
+    "sourceId": "q3_26",
+    "note": "Moved from Level 3 to Level 2 in 9M 2026. Very likely the SPC2 stake at 30 Sep 2026 (inference): the look-through value below is close to it, as it is for June."
+   },
+   "lookThrough": {
+    "method": "1,644,045,264 Kioxia shares after the 3-for-1 split x 14.17% x Yahoo close (split-adjusted) x JPY/KRW. Indicative only; ignores conversion terms and tax.",
+    "values": {
+     "2026-06-30": 66300404,
+     "2026-09-30": 36181562,
+     "2026-12-24": 17159420
+    },
+    "sourceIds": [
+     "kioxia_split",
+     "dealsite_kioxia",
+     "yahoo_kioxia",
+     "yahoo_jpykrw"
+    ]
+   },
+   "event": "20 Nov 2026: SK hynix disclosed conversion of the 129bn yen SPC2 bonds into 129,000 shares, giving an indirect 14.1% of Kioxia. No material cash effect."
+  },
+  "otherDebtLike": {
+   "value": 27571406,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "name": "Current income tax liabilities"
+  },
+  "deferredTaxLiabilities": {
+   "value": 5728690,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "note": "Not added to otherDebtLike"
+  },
+  "convertibleOrExchangeableBonds": {
+   "value": 0,
+   "unit": "KRW million",
+   "asOf": "2026-09-30",
+   "sourceId": "q3_26",
+   "note": "All exchangeable bonds were exchanged"
+  },
+  "capitalRaisingAfterQuarterEnd": {
+   "value": 0,
+   "unit": "KRW million",
+   "asOf": "2026-12-24",
+   "sourceId": "q3_26",
+   "note": "None found in the Q3 report (filed 16 Nov) or in news searches to 24 Dec 2026. The DART filing list for December could not be checked because DART had blocked further requests."
+  }
+ },
+ "peers": {
+  "samsung": {
+   "per": {
+    "value": 6.42,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_samsung"
+   },
+   "pbr": {
+    "value": 1.94,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_samsung"
+   },
+   "evEbitda": {
+    "value": 3.05,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_samsung"
+   },
+   "basis": "Trailing twelve months, StockAnalysis. Price at 2026-12-24 KRX close",
+   "recommendedPer": {
+    "value": 5.78,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "naver_samsung",
+    "note": "Use this rather than 6.42. EPS 31,809 matches DART controlling profit; StockAnalysis EPS 28,622 is below even the 9M 2026 diluted EPS of 29,012 in DART. Uses the 183,900 price."
+   },
+   "pbrNaver": {
+    "value": 1.98,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "naver_samsung"
+   }
+  },
+  "hynix": {
+   "per": {
+    "value": 4.44,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_hynix"
+   },
+   "pbr": {
+    "value": 2.74,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_hynix"
+   },
+   "evEbitda": {
+    "value": 3.46,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_hynix"
+   },
+   "basis": "Trailing twelve months, StockAnalysis. Price at 2026-12-24 KRX close",
+   "perNaver": {
+    "value": 4.49,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "naver_hynix"
+   },
+   "pbrNaver": {
+    "value": 2.71,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "naver_hynix"
+   }
+  },
+  "tsmc_twse": {
+   "per": {
+    "value": 21.75,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_tsmc_twse"
+   },
+   "pbr": {
+    "value": 7.86,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_tsmc_twse"
+   },
+   "evEbitda": {
+    "value": 14.42,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_tsmc_twse"
+   },
+   "basis": "Trailing twelve months, StockAnalysis. Price time not verified"
+  },
+  "tsmc_adr": {
+   "per": {
+    "value": 23.75,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_tsmc_adr"
+   },
+   "pbr": {
+    "value": 7.56,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_tsmc_adr"
+   },
+   "evEbitda": {
+    "value": 13.93,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_tsmc_adr"
+   },
+   "basis": "Trailing twelve months, StockAnalysis. Price at about 12:08 EST on 2026-12-24, market still open"
+  },
+  "micron": {
+   "per": {
+    "value": 6.95,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_micron"
+   },
+   "pbr": {
+    "value": 4.75,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_micron"
+   },
+   "evEbitda": {
+    "value": 4.84,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_micron"
+   },
+   "basis": "Trailing twelve months, StockAnalysis. Price at about 12:08 EST on 2026-12-24, market still open"
+  },
+  "apple": {
+   "per": {
+    "value": 38.39,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_apple"
+   },
+   "pbr": {
+    "value": 44.39,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_apple"
+   },
+   "evEbitda": {
+    "value": 28.96,
+    "unit": "x",
+    "asOf": "2026-12-24",
+    "sourceId": "sa_apple"
+   },
+   "basis": "Trailing twelve months, StockAnalysis. Price at about 12:08 EST on 2026-12-24, market still open"
+  }
+ },
+ "consensus": {
+  "2026": {
+   "revenue": {
+    "value": 3642360.4,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "operatingProfit": {
+    "value": 2847750.0,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "netIncomeControlling": {
+    "value": 2546489.9,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "eps": {
+    "value": 354185,
+    "unit": "KRW",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   }
+  },
+  "2027": {
+   "revenue": {
+    "value": 5764690.4,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "operatingProfit": {
+    "value": 4630843.7,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "netIncomeControlling": {
+    "value": 3792218.6,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "eps": {
+    "value": 536534,
+    "unit": "KRW",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   }
+  },
+  "2028": {
+   "revenue": {
+    "value": 6437763.6,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "operatingProfit": {
+    "value": 4984038.6,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "netIncomeControlling": {
+    "value": 4152043.5,
+    "unit": "KRW 100 million",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   },
+   "eps": {
+    "value": 587443,
+    "unit": "KRW",
+    "asOf": "2026-12-24",
+    "sourceId": "wise_cons"
+   }
+  },
+  "targetPrice": {
+   "value": 2920952,
+   "unit": "KRW",
+   "asOf": "2026-12-24",
+   "sourceId": "wise",
+   "note": "21 brokers"
+  }
+ },
+ "sources": [
+  {
+   "id": "yahoo",
+   "title": "Yahoo Finance chart API 000660.KS",
+   "url": "https://query1.finance.yahoo.com/v8/finance/chart/000660.KS?range=10d&interval=1d"
+  },
+  {
+   "id": "yahoo_monthly",
+   "title": "Yahoo Finance chart API 000660.KS, monthly (and ^KS11 for the index)",
+   "url": "https://query1.finance.yahoo.com/v8/finance/chart/000660.KS?range=10y&interval=1mo"
+  },
+  {
+   "id": "yahoo_kioxia",
+   "title": "Yahoo Finance chart API 285A.T (Kioxia Holdings)",
+   "url": "https://query1.finance.yahoo.com/v8/finance/chart/285A.T?range=1y&interval=1d"
+  },
+  {
+   "id": "yahoo_jpykrw",
+   "title": "Yahoo Finance chart API JPYKRW=X",
+   "url": "https://query1.finance.yahoo.com/v8/finance/chart/JPYKRW=X?range=1y&interval=1d"
+  },
+  {
+   "id": "naver",
+   "title": "Naver Pay Securities API, 000660 integration",
+   "url": "https://m.stock.naver.com/api/stock/000660/integration"
+  },
+  {
+   "id": "naver_daily",
+   "title": "Naver daily price series, 000660",
+   "url": "https://api.finance.naver.com/siseJson.naver?symbol=000660&requestType=1&startTime=20261215&endTime=20261225&timeframe=day"
+  },
+  {
+   "id": "daum",
+   "title": "Daum Finance quote API A000660 (needs Referer finance.daum.net)",
+   "url": "https://finance.daum.net/quotes/A000660"
+  },
+  {
+   "id": "wise",
+   "title": "WiseReport / Naver company overview 000660",
+   "url": "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=000660"
+  },
+  {
+   "id": "wise_cons",
+   "title": "WiseReport consensus table 000660 (3-month average of broker estimates)",
+   "url": "https://navercomp.wisereport.co.kr/v2/company/c1050001.aspx?cmp_cd=000660"
+  },
+  {
+   "id": "tradingview",
+   "title": "TradingView KRX:000660",
+   "url": "https://www.tradingview.com/symbols/KRX-000660/"
+  },
+  {
+   "id": "dealsite_bb2",
+   "title": "딜사이트: SK하이닉스 2차 자기주식 취득 완료",
+   "url": "https://dealsite.co.kr/articles/174924"
+  },
+  {
+   "id": "yna_bb2",
+   "title": "8월 이후 60조원 자사주 매입 보도",
+   "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1455749"
+  },
+  {
+   "id": "dealsite_kioxia",
+   "title": "딜사이트: 키옥시아 전환사채 (2026-11-03)",
+   "url": "https://dealsite.co.kr/articles/171881"
+  },
+  {
+   "id": "koreatimes_kioxia",
+   "title": "Korea Times: SK hynix to convert Kioxia-related bonds into shares (2026-11-20)",
+   "url": "https://www.koreatimes.co.kr/business/companies/20261120/sk-hynix-to-convert-kioxia-related-bonds-into-shares"
+  },
+  {
+   "id": "kioxia_split",
+   "title": "LIMO: キオクシアHD 1→3株の株式分割 (search summary only)",
+   "url": "https://finance.limo.media/articles/detail/583"
+  },
+  {
+   "id": "hynix_pr_q3",
+   "title": "SK하이닉스 뉴스룸: 2026년 3분기 경영실적",
+   "url": "https://news.skhynix.co.kr/q3-2026-business-results/"
+  },
+  {
+   "id": "sec_f1",
+   "title": "SK hynix Form F-1 (SEC)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0002120882/000119312526280172/d32785df1.htm"
+  },
+  {
+   "id": "newsis_adr",
+   "title": "뉴시스: ADR 공모가 확정",
+   "url": "https://mobile.newsis.com/view/NISX20260710_0003703602"
+  },
+  {
+   "id": "fy25",
+   "title": "SK하이닉스 사업보고서 FY2025 (제78기, DART)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000635"
+  },
+  {
+   "id": "fy25_kind",
+   "title": "SK하이닉스 사업보고서 FY2025 (KRX KIND copy)",
+   "url": "https://kind.krx.co.kr/external/2026/03/17/000735/20260317002879/11011.htm"
+  },
+  {
+   "id": "fy24",
+   "title": "SK하이닉스 사업보고서 FY2024 (제77기, KRX KIND)",
+   "url": "https://kind.krx.co.kr/external/2025/03/19/000711/20250319003248/11011.htm"
+  },
+  {
+   "id": "fy23",
+   "title": "SK하이닉스 사업보고서 FY2023 (제76기, KRX KIND)",
+   "url": "https://kind.krx.co.kr/external/2024/03/19/000901/20240319003843/11011.htm"
+  },
+  {
+   "id": "fy22",
+   "title": "SK하이닉스 사업보고서 FY2022 (제75기, KRX KIND)",
+   "url": "https://kind.krx.co.kr/external/2023/03/21/001502/20230321006605/11011.htm"
+  },
+  {
+   "id": "fy21",
+   "title": "SK하이닉스 사업보고서 FY2021 (제74기, KRX KIND)",
+   "url": "https://kind.krx.co.kr/external/2022/03/22/000770/20220322003251/11011.htm"
+  },
+  {
+   "id": "fy20",
+   "title": "SK하이닉스 사업보고서 FY2020 (제73기, KRX KIND)",
+   "url": "https://kind.krx.co.kr/external/2021/03/22/001051/20210322004359/11011.htm"
+  },
+  {
+   "id": "fy20_corr",
+   "title": "SK하이닉스 사업보고서 FY2020 정정 (KRX KIND)",
+   "url": "https://kind.krx.co.kr/external/2021/03/30/000996/20210330002323/11011.htm"
+  },
+  {
+   "id": "q3_26",
+   "title": "SK하이닉스 분기보고서 2026 Q3 (DART)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001715"
+  },
+  {
+   "id": "q3_25",
+   "title": "SK하이닉스 분기보고서 2025 Q3 (DART)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251114001805"
+  },
+  {
+   "id": "h1_26",
+   "title": "SK하이닉스 반기보고서 2026 H1 (DART)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003509"
+  },
+  {
+   "id": "q1_26",
+   "title": "SK하이닉스 분기보고서 2026 Q1 (DART)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260515002287"
+  },
+  {
+   "id": "h1_25",
+   "title": "SK하이닉스 반기보고서 2025 H1 (DART)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250814003049"
+  },
+  {
+   "id": "q1_25",
+   "title": "SK하이닉스 분기보고서 2025 Q1 (DART)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250515002103"
+  },
+  {
+   "id": "betanews",
+   "title": "베타뉴스: 국고채 금리 (2026-12-24)",
+   "url": "https://www.betanews.net/article/view/beta202612240154"
+  },
+  {
+   "id": "dailypop",
+   "title": "데일리팝: 12월 24일 금리 브리핑 (자료: 한국은행 ECOS, 15:30)",
+   "url": "http://www.dailypop.kr/news/articleView.html?idxno=106282"
+  },
+  {
+   "id": "damo_jan",
+   "title": "Damodaran country risk premiums, 5 January 2026",
+   "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html"
+  },
+  {
+   "id": "damo_jul",
+   "title": "Damodaran country ERP workbook, July 2026",
+   "url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctrypremJuly26.xlsx"
+  },
+  {
+   "id": "kicpa",
+   "title": "세정신문: 한국공인회계사회 2026 MRP 설문 (2026-05-29)",
+   "url": "https://www.taxtimes.co.kr/news/article.html?no=275329"
+  },
+  {
+   "id": "naver_hynix",
+   "title": "Naver Pay Securities API, 000660 integration",
+   "url": "https://m.stock.naver.com/api/stock/000660/integration"
+  },
+  {
+   "id": "sa_apple",
+   "title": "StockAnalysis statistics apple",
+   "url": "https://stockanalysis.com/stocks/aapl/statistics/"
+  },
+  {
+   "id": "sa_hynix",
+   "title": "StockAnalysis statistics hynix",
+   "url": "https://stockanalysis.com/quote/krx/000660/statistics/"
+  },
+  {
+   "id": "sa_micron",
+   "title": "StockAnalysis statistics micron",
+   "url": "https://stockanalysis.com/stocks/mu/statistics/"
+  },
+  {
+   "id": "sa_samsung",
+   "title": "StockAnalysis statistics samsung",
+   "url": "https://stockanalysis.com/quote/krx/005930/statistics/"
+  },
+  {
+   "id": "sa_tsmc_adr",
+   "title": "StockAnalysis statistics tsmc_adr",
+   "url": "https://stockanalysis.com/stocks/tsm/statistics/"
+  },
+  {
+   "id": "sa_tsmc_twse",
+   "title": "StockAnalysis statistics tsmc_twse",
+   "url": "https://stockanalysis.com/quote/tpe/2330/statistics/"
+  },
+  {
+   "id": "specialtimes",
+   "title": "스페셜타임스: 국고채 금리 마감 (2026-12-24)",
+   "url": "https://www.specialtimes.co.kr/news/articleView.html?idxno=502265"
+  },
+  {
+   "id": "taxnet",
+   "title": "택스넷: 법인세율 인상 첫 사업연도",
+   "url": "https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=4653"
+  },
+  {
+   "id": "naver_samsung",
+   "title": "Naver Pay Securities API, 005930 integration",
+   "url": "https://m.stock.naver.com/api/stock/005930/integration"
+  }
+ ],
+ "notes": [
+  "Units differ: filings in KRW million, consensus in KRW 100 million.",
+  "KRX close (15:30) and the later Naver/Daum price differ; the KRX close is the main value.",
+  "No preferred shares: preferred prices are null and preferred counts 0.",
+  "rates, tax and peers are copied unchanged from samsung_market.json (same day); they were not collected again. The hynix entry there is the subject company here.",
+  "DPS for 2024 and 2025 and their totals come from the three-year table in the Q3 2026 report; the earlier reports show totals of 1,520,090 and 2,095,133.",
+  "Consensus is a 3-month average, so older estimates are included.",
+  "The Kioxia share price fell by about half between 30 Sep and 24 Dec 2026, so the 30 Sep carrying amount of long-term investments probably overstates today's value (see valuationBridge.kioxia.lookThrough)."
+ ]
+}

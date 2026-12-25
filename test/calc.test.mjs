@@ -99,3 +99,12 @@ test('자본잠식이면 적자가 양의 ROE로 뒤집히지 않는다', () => 
   const y = { netIncome: -55, totalEquity: -35, totalAssets: 65, revenue: 70 };
   assert.equal(c.ratios(y, { ...y, totalEquity: 20 }, 0.25).roe, null);
 });
+const hynix = JSON.parse(readFileSync(new URL('../data/hynix.json', import.meta.url), 'utf8'));
+test('SK하이닉스: 공시 합계가 모두 맞고, 역산한 이익률이 현재 주가로 돌아온다', () => {
+  const model = m.buildModel(hynix), s = { ...hynix.assumptions, ...m.scenario(model, 'mid') };
+  assert.ok(model.periods.every((p) => p.checks.every((c) => c.status === 'ok')));
+  near(m.valueWith(model, s, { margin: m.impliedMargin(model, s) }).perShare, hynix.market.price, 5);
+});
+test('두 회사 자료의 항목 구성이 같다', () => {
+  for (const pick of [(c) => c.latest, (c) => c.latestPrev, (c) => c.periods[0], (c) => c.assumptions]) assert.deepEqual(Object.keys(pick(hynix)).sort(), Object.keys(pick(samsung)).sort());
+});

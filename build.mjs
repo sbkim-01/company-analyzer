@@ -15,12 +15,13 @@ const strip = (code) => code
 
 const js = MODULES.map((m) => `// ---- ${m}\n${strip(read(m))}`).join('\n');
 if (/^\s*(import|export)\s/m.test(js)) throw new Error('걷어내지 못한 import/export가 남아 있습니다.');
-new vm.Script(`{const DEFAULT_COMPANY={};${js}\n}`, { filename: 'bundle.js' }); // 이름 충돌 같은 문법 오류면 여기서 멈춘다
-const data = JSON.stringify(JSON.parse(read('data/samsung.json'))).replace(/</g, '\\u003c');
+new vm.Script(`{const BUILTIN=[];${js}\n}`, { filename: 'bundle.js' }); // 이름 충돌 같은 문법 오류면 여기서 멈춘다
+const COMPANIES = ['data/samsung.json', 'data/hynix.json']; // 첫 회사가 처음 열 때 보이는 회사
+const data = JSON.stringify(COMPANIES.map((p) => JSON.parse(read(p)))).replace(/</g, '\\u003c');
 
 const html = read('src/index.html')
   .replace('/*__CSS__*/', () => read('src/style.css'))
-  .replace('/*__DATA__*/', () => `const DEFAULT_COMPANY = ${data};`)
+  .replace('/*__DATA__*/', () => `const BUILTIN = ${data};`)
   .replace('/*__JS__*/', () => js.replace(/<\/script/gi, '<\\/script'));
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist/index.html'), html);

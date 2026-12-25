@@ -93,3 +93,4 @@ table.heat th[scope=row]{min-width:64px}
 .range .row{grid-template-columns:minmax(0,1fr);gap:2px}.range .px{bottom:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.tabs,.tools button,.tools select,.filebtn,#edit{display:none}section.band{break-inside:avoid}}
+@media(min-width:601px) and (max-width:1180px){.grid table.num td,.grid table.num th{padding-left:7px;font-size:14px}.grid table.num th:first-child{padding-left:0}.grid table.num th[scope=row]{min-width:0}}

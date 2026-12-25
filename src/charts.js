@@ -105,7 +105,7 @@ export function chart(spec) {
         const p = svgEl('path', { d: barPath(x, bw, y(0), y(v)), style: `fill:${s.color}`, 'data-i': i, class: 'mark' });
         svg.append(p); marks.push(p);
         const show = spec.labels === 'all' || (spec.labels !== 'none' && n === 1 && i === s.values.length - 1);
-        if (show) capText.push(svgEl('text', { x: x + bw / 2, y: v >= 0 ? y(v) - 6 : y(v) + 14, 'text-anchor': 'middle', class: 'val halo' }, spec.fmt(v)));
+        if (show) capText.push(svgEl('text', { x: x + bw / 2, y: v >= 0 ? y(v) - 6 : y(v) + 14 > H - mb - 4 ? y(0) - 6 : y(v) + 14, 'text-anchor': 'middle', class: 'val halo' }, spec.fmt(v)));
       }));
       svg.append(...refs.flat(), ...capText); // 값이 기준선보다 위에 오게 한다
     } else {

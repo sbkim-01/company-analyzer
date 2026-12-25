@@ -7,6 +7,9 @@ const $ = (s) => document.querySelector(s);
 const S1 = 'var(--s1)', S2 = 'var(--s2)', S3 = 'var(--s3)';
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
+// 기본으로 담긴 회사. 빌드할 때 BUILTIN에 data/*.json이 들어간다.
+const DEFAULT_COMPANY = BUILTIN[0], builtin = (name) => BUILTIN.find((c) => c.name === name);
+
 // ---------- 저장 ----------
 const KEY = 'company-analyzer:v1';
 let store = { current: DEFAULT_COMPANY.name, companies: {}, assumptions: {} };
@@ -21,9 +24,11 @@ function loadStore() {
 }
 let saveFailed = false;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); saveFailed = false; } catch { saveFailed = true; } };
-const rawCompany = () => store.companies[store.current] || DEFAULT_COMPANY;
+const known = (name) => store.companies[name] || builtin(name);
+const names = () => [...new Set([...BUILTIN.map((c) => c.name), ...Object.keys(store.companies)])];
+const rawCompany = () => known(store.current) || DEFAULT_COMPANY;
 /** 회사 자료에 사용자가 바꾼 할인율 가정을 덧씌운 것 */
-const company = () => { const c = rawCompany(); return { ...c, assumptions: { ...c.assumptions, ...store.assumptions[store.current] } }; };
+const company = (name = store.current) => { const c = known(name) || DEFAULT_COMPANY; return { ...c, assumptions: { ...c.assumptions, ...store.assumptions[name] } }; };
 /** 고친 회사만 저장한다. 고치지 않은 기본 회사는 항상 파일에 든 최신 자료를 쓴다. */
 const editable = () => (store.companies[store.current] ??= clone(rawCompany()));
 
@@ -55,19 +60,19 @@ function renderTop() {
   const head = gap == null ? `${c.name} 기업 분석`
     : Math.abs(gap) < 0.01 ? `지금 주가는 영업이익률 ${pct(now, 0)}\u2060가 그대로 이어진다고 보는 가격입니다`
       : `지금 주가는 영업이익률이 ${pct(now, 0)}\u2060에서 ${pct(im, 0)}\u2060까지 ${gap < 0 ? '내려간다' : '올라간다'}고 보는 가격입니다`;
-  const price = m.c.market.price, names = [...new Set([DEFAULT_COMPANY.name, ...Object.keys(store.companies)])];
+  const price = m.c.market.price;
   $('#top').replaceChildren(
     h('div', { class: 'tools' }, h('b', {}, `${c.name}${c.ticker ? ` ${c.ticker}` : ''}`),
       h('span', { class: 'small' }, `${m.last.label} 기준${c.market.priceDate ? `, 주가 ${c.market.priceDate} 종가` : isNum(c.market.price) ? ', 직접 입력한 주가' : ''}`),
-      names.length > 1 ? h('select', { id: 'pick', 'aria-label': '회사 고르기', onchange: (e) => { store.current = e.target.value; save(); start(); } }, names.map((n) => h('option', { value: n, selected: n === store.current }, n))) : null,
+      names().length > 1 ? h('select', { id: 'pick', 'aria-label': '회사 고르기', onchange: (e) => { store.current = e.target.value; save(); start(); } }, names().map((n) => h('option', { value: n, selected: n === store.current }, n))) : null,
       h('button', { type: 'button', onclick: () => { const d = $('#edit details'); d.open = true; $('#edit').scrollIntoView(); } }, '숫자 고치기·다른 회사')),
     h('div', { class: 'hero' },
       h('div', { class: 'say' }, h('h1', {}, head),
         gap == null ? h('p', {}, '주가와 재무 숫자를 모두 넣으면 주가에 담긴 이익률을 거꾸로 계산해 보여 줍니다.')
           : h('p', {}, `${m.last.label} 평균에서 출발해 ${YEARS}년 뒤 이익률을 거꾸로 풀었습니다. 매출은 지금 수준에 머문다고 봤습니다. 과거 ${a.n}년 평균은 ${pct(a.margin[0])}입니다.`,
             isNum(imDown) && a.yearRevenue < a.baseRevenue ? ` 매출까지 ${yr(m.annual.at(-1).label)} 수준으로 줄면 답은 ${pct(imDown, 0)}가 됩니다.` : '',
-            isNum(imAlt) ? ` 시장위험프리미엄을 ${pct(alt.value, 2)}로 바꿔도 ${pct(imAlt, 0)}로 움직일 만큼 가정에 민감합니다.` : ''),
-        facts([['주가', won(price), isNum(c.market.high52) ? `52주 ${num(c.market.low52)}~${num(c.market.high52)}원` : null], ['시가총액', jo(m.mult.marketCap, 0), '자기주식 제외, 우선주 포함'],
+            isNum(imAlt) ? ` 시장위험프리미엄을 ${pct(alt.value, 2)}로 바꾸면 답이 ${pct(imAlt, 0)}로 달라질 만큼 가정에 민감합니다.` : ''),
+        facts([['주가', won(price), isNum(c.market.high52) ? `52주 ${num(c.market.low52)}~${num(c.market.high52)}원` : null], ['시가총액', jo(m.mult.marketCap, 0), c.market.pref > 0 ? '자기주식 제외, 우선주 포함' : '자기주식 제외'],
           ['PER', times(m.mult.per, 1), `주당순이익 ${won(m.eps)}`], ['영업이익', jo(m.last.y.operatingProfit, 0), m.last.label]])),
       chart({ title: '영업이익률과 주가에 담긴 이익률', kind: 'bar', cats: labels(), labels: 'all', height: 470, fmt: (v) => pct(v), axis: pctAxis,
         series: [series('영업이익률', S1, (p) => p.r.operatingMargin)], refs: isNum(im) ? [{ v: im, label: '주가에 담긴 이익률' }] : [] })));
@@ -82,7 +87,13 @@ function secResults() {
   kids.push(chart({ title: '매출과 영업이익', kind: 'bar', cats: labels(), fmt: (v) => jo(v), axis: joAxis, series: [series('매출', S2, (p) => p.y.revenue), series('영업이익', S1, (p) => p.y.operatingProfit)] }));
   if (c.quarters?.length) kids.push(chart({ title: '분기별 매출과 영업이익', kind: 'bar', cats: c.quarters.map((q) => q.label), fmt: (v) => jo(v), axis: joAxis, series: [{ name: '매출', color: S2, values: c.quarters.map((q) => q.revenue) }, { name: '영업이익', color: S1, values: c.quarters.map((q) => q.operatingProfit) }] }));
   const out = [h('div', { class: 'grid' }, kids)];
-  if (seg) {
+  const segOp = seg && seg.rows.some((r) => Object.keys(seg.names).some((k) => isNum(r[k].operatingProfit)));
+  if (seg && !segOp) {
+    // 부문 이익을 공시하지 않는 회사는 제품별 매출만 보여 준다.
+    const keys = Object.keys(seg.names), colors = [S2, S1, S3];
+    out.push(h('div', { style: 'margin-top:36px' }, chart({ title: seg.title || '제품별 매출', note: seg.note, kind: 'bar', cats: seg.rows.map((r) => r.label.replace(' ', '')), fmt: (v) => jo(v), axis: joAxis, series: keys.map((k, i) => ({ name: seg.names[k], color: colors[i % 3], values: seg.rows.map((r) => r[k].revenue) })) })));
+  }
+  if (segOp) {
     const keys = Object.keys(seg.names), total = seg.rows.at(-1), main = keys[0], share = div(total[main].operatingProfit, l.operatingProfit);
     out.push(h('div', { class: 'grid', style: 'margin-top:36px' },
       chart({ title: `${seg.names[main]} 영업이익`, note: isNum(share) ? `${total.label} 전체 영업이익의 ${pct(share, 0)}` : null, kind: 'bar', labels: 'all', cats: seg.rows.map((r) => r.label.replace(' ', '')), fmt: (v) => jo(v), axis: joAxis, series: [{ name: '영업이익', color: S1, values: seg.rows.map((r) => r[main].operatingProfit) }] }),
@@ -223,25 +234,58 @@ function missing(m) {
   return list.length ? `${yr(m.last.label)} 자료에서 비어 있는 항목: ${list.join(', ')}. 없는 금액은 0으로 넣어 주세요.` : null;
 }
 
+/** 비교 기업 배수. ref가 붙은 회사는 이 페이지에 담긴 자료로 직접 계산해 화면마다 값이 같게 한다. */
+const peersOf = (c) => (c.peers || []).map((p) => (p.ref && known(p.name) ? { ...p, ...buildModel(company(p.name)).mult } : p));
+
 function rangeChart(m) {
   const at = (k) => valueWith(m, { ...inputs, ...scenario(m, k) }).perShare, dc = [at('down'), at('keep')], ri = [3, 9].map((n) => rimWith(m, inputs, n)?.perShare);
-  const core = (m.c.peers || []).filter((p) => p.core && isNum(p.per)).map((p) => p.per * m.eps), mk = m.c.market;
+  const core = peersOf(m.c).filter((p) => p.core && isNum(p.per)).map((p) => p.per * m.eps), mk = m.c.market;
   const rows = [['할인현금흐름', '과거로 복귀 ~ 현재 유지', dc], ['초과이익모형', '초과이익이 3년 ~ 9년에 걸쳐 소멸', ri], ['동종업계 PER', '같은 업종 비교 기업의 PER 적용', core.length ? [Math.min(...core), Math.max(...core)] : []], ['52주 주가 범위', '장중 최저 ~ 최고', [mk.low52, mk.high52]]]
     .filter(([, , v]) => v.length === 2 && v.every(isNum)).map(([a, b, v]) => [a, b, [Math.min(...v), Math.max(...v)]]);
   if (!rows.length) return null;
   const max = Math.max(...rows.map((r) => r[2][1]), mk.price || 0) * 1.12, lo = Math.min(0, ...rows.map((r) => r[2][0])), X = (v) => ((v - lo) / (max - lo)) * 100;
+  const roe = m.last.r.roe, hot = roe > 0.5 ? h('p', { class: 'small note' }, `초과이익모형은 최근 ROE ${pct(roe, 0)}에서 출발합니다. ROE가 이렇게 높으면 값이 크게 부풀 수 있으니 참고만 하세요.`) : null;
   return h('div', {}, h('h3', {}, '방법별 주당 가치 범위'), h('p', { class: 'small', style: 'margin-bottom:12px' }, `원. 세로선은 현재 주가 ${num(mk.price)}원입니다.`),
     h('div', { class: 'range' }, rows.map(([a, b, v], i) => h('div', { class: `row ${i === rows.length - 1 ? 'last' : ''}` }, h('div', {}, h('b', {}, a), h('small', { style: 'display:block' }, b)),
       h('div', { class: 'track', tabindex: 0, 'aria-label': `${a} ${num(v[0])}원에서 ${num(v[1])}원`, onpointermove: (e) => showTip(e.clientX, e.clientY, a, [{ name: '낮은 값', value: won(v[0]) }, { name: '높은 값', value: won(v[1]) }]), onpointerleave: hideTip },
-        h('span', { class: 'span', style: `left:${X(v[0])}%;width:${X(v[1]) - X(v[0])}%` }), h('span', { class: 'lab', style: X(v[0]) > 55 ? `right:${100 - X(v[1])}%` : `left:${X(v[0])}%` }, `${num(Math.round(v[0] / 1000) / 10, 1)}만 ~ ${num(Math.round(v[1] / 1000) / 10, 1)}만`), isNum(mk.price) ? h('span', { class: 'px', style: `left:${X(mk.price)}%` }) : null)))));
+        h('span', { class: 'span', style: `left:${X(v[0])}%;width:${X(v[1]) - X(v[0])}%` }), h('span', { class: 'lab', style: X(v[0]) > 55 ? `right:${100 - X(v[1])}%` : `left:${X(v[0])}%` }, `${num(Math.round(v[0] / 1000) / 10, 1)}만 ~ ${num(Math.round(v[1] / 1000) / 10, 1)}만`), isNum(mk.price) ? h('span', { class: 'px', style: `left:${X(mk.price)}%` }) : null)))), hot);
 }
 
 function peersBlock() {
   const c = company(), x = model.mult;
   if (!c.peers?.length) return null;
-  return h('div', { style: 'margin-top:32px' }, h('h3', {}, '비교 기업 배수'), table(['', 'PER', 'PBR', 'EV/EBITDA'], [[c.name, times(x.per, 1), times(x.pbr, 1), times(x.evEbitda, 1)], ...c.peers.map((p) => [p.name, times(p.per, 1), times(p.pbr, 1), times(p.evEbitda, 1)])]),
+  return h('div', { style: 'margin-top:32px' }, h('h3', {}, '비교 기업 배수'), table(['', 'PER', 'PBR', 'EV/EBITDA'], [[c.name, times(x.per, 1), times(x.pbr, 1), times(x.evEbitda, 1)], ...peersOf(c).map((p) => [p.name, times(p.per, 1), times(p.pbr, 1), times(p.evEbitda, 1)])]),
     h('p', { class: 'small note' }, c.peersNote || ''),
     c.consensus ? h('p', { class: 'small' }, `참고로 증권사 평균 전망(${c.consensus.source}, ${c.consensus.date})은 ${c.consensus.rows.map((r) => `${r.year}년 영업이익 ${jo(r.operatingProfit, 0)}(이익률 ${pct(div(r.operatingProfit, r.revenue), 0)})`).join(', ')}입니다. 위 계산에는 쓰지 않았습니다.`) : null);
+}
+
+// ---------- 두 회사 비교 ----------
+let rival = null;
+function secCompare() {
+  const others = names().filter((n) => n !== store.current);
+  if (!others.includes(rival)) rival = others[0] ?? null;
+  if (!rival) return section('compare', '비교', '회사를 하나 더 넣으면 나란히 비교합니다.');
+  const body = h('div', {}), draw = () => {
+    // 색은 회사 목록 순서로 정한다. 어느 쪽을 보고 있어도 같은 회사는 같은 색이다.
+    const pair = names().filter((n) => n === store.current || n === rival).map((n, i) => { const m = n === store.current ? model : buildModel(company(n)), s = { ...m.c.assumptions, ...scenario(m, 'mid') }; return { n, m, r: m.last.r, color: [S2, S1][i], im: impliedMargin(m, s), v: valueWith(m, s).perShare, w: costOfCapital(m, s).wacc }; });
+    const cats = [...new Set(pair.flatMap((p) => p.m.annual.map((x) => x.label)))].sort().concat(pair.some((p) => p.m.last.isLatest) ? ['최근 4분기'] : []);
+    const line = (title, note, f, fmt, axis) => chart({ title, note, kind: 'line', zero: true, cats: cats.map((c) => c.replace(' ', '')), fmt, axis, series: pair.map((p) => ({ name: p.n, color: p.color, values: cats.map((c) => { const x = p.m.periods.find((q) => q.label === c); return x ? f(x.r) ?? null : null; }) })) });
+    const day = (v) => (isNum(v) ? `${num(v, 0)}일` : DASH), price = (p) => p.m.c.market.price;
+    const rows = [
+      ['주가에 담긴 5년 뒤 이익률', (p) => (isNum(p.im) ? pct(p.im) : DASH)], ['지금 영업이익률', (p) => pct(p.r.operatingMargin)], ['과거 평균 영업이익률', (p) => pct(anchors(p.m).margin[0])],
+      ['중간 시나리오 가치 ÷ 주가', (p) => (isNum(p.v) && price(p) > 0 ? times(p.v / price(p)) : DASH)], ['시가총액', (p) => jo(p.m.mult.marketCap, 0)], ['PER', (p) => times(p.m.mult.per, 1)], ['PBR', (p) => times(p.m.mult.pbr, 1)], ['EV/EBITDA', (p) => times(p.m.mult.evEbitda, 1)],
+      ['ROE', (p) => pct(p.r.roe)], ['ROIC', (p) => pct(p.r.roic)], ['할인율 (WACC)', (p) => pct(p.w)], ['부채비율 (자본 기준)', (p) => pct(p.r.debtToEquity, 0)], ['순현금', (p) => jo(isNum(p.r.netDebt) ? -p.r.netDebt : null, 0)],
+      ['현금전환주기', (p) => day(p.r.ccc)], ['투자 ÷ 매출', (p) => pct(p.r.capexToRevenue)], ['잉여현금흐름', (p) => jo(p.r.fcf, 0)],
+    ];
+    const same = pair[0].m.last.label === pair[1].m.last.label;
+    const top = pair.every((p) => isNum(p.im)) ? h('p', { class: 'lead2' }, `지금 주가에 담긴 5년 뒤 영업이익률은 ${pair.map((p) => `${p.n} ${pct(p.im)}`).join(', ')}입니다. 지금 이익률은 각각 ${pair.map((p) => pct(p.r.operatingMargin)).join(', ')}입니다.`) : null;
+    body.replaceChildren(...[top, h('div', { class: 'grid', style: 'margin-top:24px' }, line('영업이익률', null, (r) => r.operatingMargin, (v) => pct(v), pctAxis), line('투자 ÷ 매출', '설비와 무형자산에 매출의 얼마를 썼는지', (r) => r.capexToRevenue, (v) => pct(v), pctAxis)),
+      h('div', { style: 'margin-top:28px' }, table(['', ...pair.map((p) => p.n)], rows.map(([n, f]) => [n, ...pair.map(f)]), 'num pair')),
+      h('p', { class: 'small note' }, `${same ? '' : `기준 시점이 다릅니다: ${pair.map((p) => `${p.n} ${p.m.last.label}`).join(', ')}. `}할인율은 회사마다 저장된 가정을 쓰고, 가치는 중간 시나리오로 계산했습니다.`)].filter(Boolean));
+  };
+  draw();
+  const pick = others.length > 1 ? h('label', { class: 'field', style: 'max-width:320px' }, '비교할 회사', h('select', { id: 'rival', onchange: (e) => { rival = e.target.value; draw(); } }, others.map((n) => h('option', { value: n, selected: n === rival }, n)))) : null;
+  return section('compare', others.length > 1 ? '다른 회사와 비교' : `${rival}${josa(rival, '과', '와').slice(rival.length)} 비교`, null, pick, body);
 }
 
 // ---------- 자료 편집 ----------
@@ -262,7 +306,7 @@ function blankCompany(name) {
 function validate(o) {
   if (!o || typeof o.name !== 'string' || !o.name.trim() || !Array.isArray(o.periods) || !o.periods.length || typeof o.market !== 'object' || !o.market || typeof o.assumptions !== 'object' || !o.assumptions) throw new Error('이 페이지에서 저장한 파일이 아닙니다.');
   const keys = GROUPS.flatMap(([, f]) => Object.keys(f)), n = (v) => (isNum(v) ? v : null), row = (p) => ({ label: String(p?.label ?? ''), ...Object.fromEntries(keys.map((k) => [k, n(p?.[k])])) });
-  const base = blankCompany(o.name.trim()), same = o.name === DEFAULT_COMPANY.name ? clone(DEFAULT_COMPANY) : {};
+  const base = blankCompany(o.name.trim()), same = builtin(o.name) ? clone(builtin(o.name)) : {};
   const out = { ...base, ...same, name: o.name.trim(), ticker: String(o.ticker ?? ''), periods: o.periods.map(row), market: { ...same.market, ...Object.fromEntries(Object.keys(MARKET).map((k) => [k, n(o.market[k])])) }, assumptions: Object.fromEntries(Object.entries(base.assumptions).map(([k, d]) => [k, n(o.assumptions[k]) ?? d])) };
   delete out.latest; delete out.latestPrev;
   if (o.latest) { out.latest = row(o.latest); out.latestPrev = row(o.latestPrev || {}); }
@@ -283,7 +327,7 @@ function secEdit() {
     later(['edit']);
   };
   const cell = (get, k, label) => h('input', { inputmode: 'numeric', 'aria-label': label, value: isNum(get(c)[k]) ? num(get(c)[k]) : '', onchange: change(get, k, label) });
-  const total = h('p', {}), undo = h('button', { type: 'button', onclick: () => { if (!confirm(isDefault ? '고친 숫자를 지우고 원래 공시 숫자로 되돌릴까요?' : `${store.current} 자료를 이 브라우저에서 지울까요? 되돌릴 수 없습니다.`)) return; delete store.companies[store.current]; delete store.assumptions[store.current]; store.current = DEFAULT_COMPANY.name; save(); start(); } });
+  const total = h('p', {}), undo = h('button', { type: 'button', onclick: () => { if (!confirm(isDefault ? '고친 숫자를 지우고 원래 공시 숫자로 되돌릴까요?' : `${store.current} 자료를 이 브라우저에서 지울까요? 되돌릴 수 없습니다.`)) return; delete store.companies[store.current]; delete store.assumptions[store.current]; if (!isDefault) store.current = DEFAULT_COMPANY.name; save(); start(); } });
   syncEdit = () => {
     const bad = model.periods.flatMap((p) => p.checks.filter((x) => x.status === 'bad').map((x) => `${p.label} ${x.name} (${num(x.gap)} 차이)`)), okCount = model.periods.flatMap((p) => p.checks).filter((x) => x.status === 'ok').length;
     total.className = bad.length ? 'err' : 'small';
@@ -301,12 +345,12 @@ function secEdit() {
   const name = h('input', { id: 'newname', placeholder: '예: 현대자동차', autocomplete: 'off' });
   const file = h('input', { type: 'file', id: 'file', accept: '.json,application/json', style: 'position:absolute;width:1px;height:1px;opacity:0', onchange: async (e) => { const f = e.target.files[0]; if (!f) return; try { const o = validate(JSON.parse(await f.text())); if (store.companies[o.name] && !confirm(`${o.name} 자료가 이미 있습니다. 불러온 파일로 바꿀까요?`)) return; delete store.assumptions[o.name]; store.companies[o.name] = o; store.current = o.name; save(); start(); } catch (err) { say(err instanceof SyntaxError ? 'JSON 파일을 읽지 못했습니다.' : err.message, true); } finally { e.target.value = ''; } } });
   const download = () => { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(company(), null, 1)], { type: 'application/json' })), download: `${company().name}_기업분석.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-  const isDefault = store.current === DEFAULT_COMPANY.name;
+  const isDefault = !!builtin(store.current);
   const wasOpen = $('#edit details')?.open;
   syncEdit();
   return section('edit', '숫자 고치기와 다른 회사 분석', '단위는 백만원입니다. 엑셀이나 다트에서 여러 칸을 복사해 붙여 넣을 수 있고, 쉼표와 괄호 음수도 읽습니다. 고친 내용은 이 브라우저에만 저장됩니다.',
     total,
-    h('form', { class: 'tools', style: 'margin:16px 0', onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) { say('회사 이름을 넣어 주세요.', true); name.focus(); return; } if (n === DEFAULT_COMPANY.name || store.companies[n]) { say('이미 있는 회사입니다. 맨 위 목록에서 고르세요.', true); return; } store.companies[n] = blankCompany(n); store.current = n; save(); start(); $('#edit details').open = true; $('#edit').scrollIntoView(); } },
+    h('form', { class: 'tools', style: 'margin:16px 0', onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) { say('회사 이름을 넣어 주세요.', true); name.focus(); return; } if (known(n)) { say('이미 있는 회사입니다. 맨 위 목록에서 고르세요.', true); return; } store.companies[n] = blankCompany(n); store.current = n; save(); start(); $('#edit details').open = true; $('#edit').scrollIntoView(); } },
       h('div', { class: 'field' }, h('label', { for: 'newname' }, '새 회사 이름'), name), h('button', { type: 'submit' }, '빈 표로 시작'),
       h('button', { type: 'button', onclick: download }, '파일로 저장'), h('label', { class: 'filebtn' }, '파일 불러오기', file),
       undo), msg,
@@ -324,7 +368,7 @@ function secSources() {
 }
 
 // ---------- 그리기 ----------
-const SECTIONS = [['results', '실적', secResults], ['profit', '수익성', secProfit], ['safety', '안정성', secSafety], ['activity', '활동성', secActivity], ['cash', '현금흐름', secCash], ['breakeven', '손익분기점', secBreakeven], ['value', '가치평가', secValue], ['edit', '자료 편집', secEdit], ['sources', '출처', secSources]];
+const SECTIONS = [['results', '실적', secResults], ['profit', '수익성', secProfit], ['safety', '안정성', secSafety], ['activity', '활동성', secActivity], ['cash', '현금흐름', secCash], ['breakeven', '손익분기점', secBreakeven], ['value', '가치평가', secValue], ['compare', '비교', secCompare], ['edit', '자료 편집', secEdit], ['sources', '출처', secSources]];
 /** skip에 든 섹션은 건드리지 않는다. 입력 중인 칸의 초점과 표의 스크롤 위치를 지키기 위해서다. */
 function render(skip = []) {
   hideTip(); renderTop(); document.title = `${company().name} 기업 분석`;
@@ -343,6 +387,6 @@ function refresh(skip) {
   inputs = { ...(scen ? scenario(model, scen) : inputs), ...(skip.includes('value') ? Object.fromEntries(RATE_KEYS.map((k) => [k, inputs[k]])) : company().assumptions) };
   render(skip); syncEdit(); scrollTo({ top: y, behavior: 'instant' });
 }
-function start() { clearTimeout(timer); if (store.current !== DEFAULT_COMPANY.name && !store.companies[store.current]) store.current = DEFAULT_COMPANY.name; model = buildModel(company()); resetValuation(); render(); }
+function start() { clearTimeout(timer); if (!known(store.current)) store.current = DEFAULT_COMPANY.name; model = buildModel(company()); resetValuation(); render(); }
 loadStore();
 start();

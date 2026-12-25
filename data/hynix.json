@@ -1,0 +1,717 @@
+{
+ "name": "SK하이닉스",
+ "ticker": "000660",
+ "basis": "연결 K-IFRS, 단위 백만원",
+ "periods": [
+  {
+   "label": "2020",
+   "revenue": 31900418,
+   "cogs": 21089789,
+   "grossProfit": 10810629,
+   "sga": 5798005,
+   "operatingProfit": 5012624,
+   "interestIncome": 27872,
+   "interestExpense": 253468,
+   "pretaxIncome": 6237037,
+   "incomeTax": 1478123,
+   "netIncome": 4758914,
+   "netIncomeOwners": 4755102,
+   "rnd": 3111298,
+   "cfo": 12314571,
+   "cfi": -11840393,
+   "cff": 252054,
+   "interestReceived": 40635,
+   "dividendsReceived": 16365,
+   "depreciation": 8811643,
+   "amortisation": 960550,
+   "capex": 10068662,
+   "capexIntangible": 800729,
+   "dividendsPaid": 684002,
+   "buybacks": 0,
+   "interestPaid": 288565,
+   "currentAssets": 16570953,
+   "cash": 2975989,
+   "shortTermInstruments": 436708,
+   "receivables": 4931322,
+   "inventories": 6136318,
+   "nonCurrentAssets": 54602900,
+   "ppe": 41230562,
+   "intangibles": 3400278,
+   "totalAssets": 71173853,
+   "currentLiabilities": 9072360,
+   "payables": 1046159,
+   "shortTermBorrowings": 179579,
+   "currentPortionLTD": 3282135,
+   "debentures": 3610430,
+   "longTermBorrowings": 5823220,
+   "nonCurrentLiabilities": 10192396,
+   "totalLiabilities": 19264756,
+   "capitalStock": 3657652,
+   "retainedEarnings": 46995728,
+   "equityOwners": 51888541,
+   "nonControlling": 20556,
+   "totalEquity": 51909097,
+   "shortTermFinancialAssets": 1535518
+  },
+  {
+   "label": "2021",
+   "revenue": 42997792,
+   "cogs": 24045600,
+   "grossProfit": 18952192,
+   "sga": 6541852,
+   "operatingProfit": 12410340,
+   "interestIncome": 22419,
+   "interestExpense": 259960,
+   "pretaxIncome": 13415987,
+   "incomeTax": 3799799,
+   "netIncome": 9616188,
+   "netIncomeOwners": 9602316,
+   "rnd": 3551197,
+   "cfo": 19797648,
+   "cfi": -22392277,
+   "cff": 4492313,
+   "interestReceived": 17341,
+   "dividendsReceived": 84679,
+   "depreciation": 9862565,
+   "amortisation": 795933,
+   "capex": 12486635,
+   "capexIntangible": 973893,
+   "dividendsPaid": 805024,
+   "buybacks": 0,
+   "interestPaid": 240942,
+   "currentAssets": 26907075,
+   "cash": 5057982,
+   "shortTermInstruments": 474637,
+   "receivables": 8267111,
+   "inventories": 8950087,
+   "nonCurrentAssets": 69439450,
+   "ppe": 53225667,
+   "intangibles": 4797162,
+   "totalAssets": 96346525,
+   "currentLiabilities": 14735395,
+   "payables": 1359247,
+   "shortTermBorrowings": 233199,
+   "currentPortionLTD": 2949623,
+   "debentures": 7213983,
+   "longTermBorrowings": 8752766,
+   "nonCurrentLiabilities": 19420072,
+   "totalLiabilities": 34155467,
+   "capitalStock": 3657652,
+   "retainedEarnings": 55784068,
+   "equityOwners": 62157072,
+   "nonControlling": 33986,
+   "totalEquity": 62191058,
+   "shortTermFinancialAssets": 3139923
+  },
+  {
+   "label": "2022",
+   "revenue": 44621568,
+   "cogs": 28993713,
+   "grossProfit": 15627855,
+   "sga": 8818438,
+   "operatingProfit": 6809417,
+   "interestIncome": 89561,
+   "interestExpense": 533114,
+   "pretaxIncome": 4002780,
+   "incomeTax": 1761111,
+   "netIncome": 2241669,
+   "netIncomeOwners": 2229560,
+   "rnd": 4474553,
+   "cfo": 14780517,
+   "cfi": -17883746,
+   "cff": 2821796,
+   "interestReceived": 77430,
+   "dividendsReceived": 93067,
+   "depreciation": 13371861,
+   "amortisation": 779609,
+   "capex": 19010261,
+   "capexIntangible": 738621,
+   "dividendsPaid": 1680905,
+   "buybacks": 0,
+   "interestPaid": 494513,
+   "currentAssets": 28733332,
+   "cash": 4977007,
+   "shortTermInstruments": 415625,
+   "receivables": 5186054,
+   "inventories": 15664707,
+   "nonCurrentAssets": 75138180,
+   "ppe": 60228528,
+   "intangibles": 3512107,
+   "totalAssets": 103871512,
+   "currentLiabilities": 19843696,
+   "payables": 2186230,
+   "shortTermBorrowings": 3833263,
+   "currentPortionLTD": 3870857,
+   "debentures": 6497790,
+   "longTermBorrowings": 10589775,
+   "nonCurrentLiabilities": 20737274,
+   "totalLiabilities": 40580970,
+   "capitalStock": 3657652,
+   "retainedEarnings": 56685260,
+   "equityOwners": 63266355,
+   "nonControlling": 24187,
+   "totalEquity": 63290542,
+   "shortTermFinancialAssets": 1016360
+  },
+  {
+   "label": "2023",
+   "revenue": 32765719,
+   "cogs": 33299167,
+   "grossProfit": -533448,
+   "sga": 7196865,
+   "operatingProfit": -7730313,
+   "interestIncome": 216429,
+   "interestExpense": 1468273,
+   "pretaxIncome": -11657816,
+   "incomeTax": -2520269,
+   "netIncome": -9137547,
+   "netIncomeOwners": -9112428,
+   "rnd": 3750707,
+   "cfo": 4278191,
+   "cfi": -7334727,
+   "cff": 5696845,
+   "interestReceived": 198872,
+   "dividendsReceived": 35935,
+   "depreciation": 13121135,
+   "amortisation": 552541,
+   "capex": 8325138,
+   "capexIntangible": 454710,
+   "dividendsPaid": 825575,
+   "buybacks": 0,
+   "interestPaid": 1261540,
+   "currentAssets": 30468100,
+   "cash": 7587329,
+   "shortTermInstruments": 472617,
+   "receivables": 6600273,
+   "inventories": 13480659,
+   "nonCurrentAssets": 69862065,
+   "ppe": 52704853,
+   "intangibles": 3834567,
+   "totalAssets": 100330165,
+   "currentLiabilities": 21007810,
+   "payables": 1845537,
+   "shortTermBorrowings": 4145647,
+   "currentPortionLTD": 6343039,
+   "debentures": 9490410,
+   "longTermBorrowings": 12519410,
+   "nonCurrentLiabilities": 25818603,
+   "totalLiabilities": 46826413,
+   "capitalStock": 3657652,
+   "retainedEarnings": 46729313,
+   "equityOwners": 53504285,
+   "nonControlling": -533,
+   "totalEquity": 53503752,
+   "shortTermFinancialAssets": 860972
+  },
+  {
+   "label": "2024",
+   "revenue": 66192960,
+   "cogs": 34364814,
+   "grossProfit": 31828146,
+   "sga": 8360827,
+   "operatingProfit": 23467319,
+   "interestIncome": 344814,
+   "interestExpense": 1345239,
+   "pretaxIncome": 23885350,
+   "incomeTax": 4088448,
+   "netIncome": 19796902,
+   "netIncomeOwners": 19788681,
+   "rnd": 4436341,
+   "cfo": 29795885,
+   "cfi": -18004637,
+   "cff": -8703940,
+   "interestReceived": 322960,
+   "dividendsReceived": 50731,
+   "depreciation": 11985337,
+   "amortisation": 596200,
+   "capex": 15945534,
+   "capexIntangible": 717106,
+   "dividendsPaid": 826323,
+   "buybacks": 0,
+   "interestPaid": 1276564,
+   "currentAssets": 42278887,
+   "cash": 11205117,
+   "shortTermInstruments": 2382010,
+   "receivables": 13019006,
+   "inventories": 13313937,
+   "nonCurrentAssets": 77576322,
+   "ppe": 60157474,
+   "intangibles": 4018847,
+   "totalAssets": 119855209,
+   "currentLiabilities": 24965444,
+   "payables": 2277347,
+   "shortTermBorrowings": 1283488,
+   "currentPortionLTD": 4557105,
+   "debentures": 12409426,
+   "longTermBorrowings": 7202090,
+   "nonCurrentLiabilities": 20974061,
+   "totalLiabilities": 45939505,
+   "capitalStock": 3657652,
+   "retainedEarnings": 65418061,
+   "equityOwners": 73903394,
+   "nonControlling": 12310,
+   "totalEquity": 73915704,
+   "shortTermFinancialAssets": 569236
+  },
+  {
+   "label": "2025",
+   "revenue": 97146675,
+   "cogs": 38455885,
+   "grossProfit": 58690790,
+   "sga": 11484471,
+   "operatingProfit": 47206319,
+   "interestIncome": 494327,
+   "interestExpense": 923703,
+   "pretaxIncome": 50465552,
+   "incomeTax": 7517650,
+   "netIncome": 42947902,
+   "netIncomeOwners": 42919287,
+   "rnd": 6465637,
+   "cfo": 53373126,
+   "cfi": -48054251,
+   "cff": -1444992,
+   "interestReceived": 337982,
+   "dividendsReceived": 960716,
+   "depreciation": 13099311,
+   "amortisation": 830819,
+   "capex": 27518924,
+   "capexIntangible": 1060419,
+   "dividendsPaid": 1681166,
+   "buybacks": 0,
+   "interestPaid": 938849,
+   "currentAssets": 69458073,
+   "cash": 14923766,
+   "shortTermInstruments": 14679719,
+   "receivables": 18199078,
+   "inventories": 14289390,
+   "nonCurrentAssets": 106649586,
+   "ppe": 77502704,
+   "intangibles": 4049402,
+   "totalAssets": 176107659,
+   "currentLiabilities": 37378999,
+   "payables": 2848455,
+   "shortTermBorrowings": 2395797,
+   "currentPortionLTD": 6313256,
+   "debentures": 11206398,
+   "longTermBorrowings": 4842397,
+   "nonCurrentLiabilities": 18061909,
+   "totalLiabilities": 55440908,
+   "capitalStock": 3657652,
+   "retainedEarnings": 106576548,
+   "equityOwners": 120516178,
+   "nonControlling": 150573,
+   "totalEquity": 120666751,
+   "shortTermFinancialAssets": 5338768
+  }
+ ],
+ "latest": {
+  "label": "최근 4분기",
+  "revenue": 269337169,
+  "cogs": 49437088,
+  "grossProfit": 219900081,
+  "sga": 19243798,
+  "operatingProfit": 200656283,
+  "interestIncome": 1207928,
+  "interestExpense": 648228,
+  "pretaxIncome": 242687025,
+  "incomeTax": 53396977,
+  "netIncome": 189290048,
+  "netIncomeOwners": 188904587,
+  "rnd": 11691839,
+  "cfo": 166496050,
+  "cfi": -139419572,
+  "cff": 1614305,
+  "interestReceived": 734966,
+  "dividendsReceived": 14947629,
+  "depreciation": 14842577,
+  "amortisation": 822437,
+  "capex": 42869216,
+  "capexIntangible": 1336106,
+  "dividendsPaid": 2129358,
+  "buybacks": 28841739,
+  "interestPaid": 929742,
+  "currentAssets": 195941926,
+  "cash": 38324414,
+  "shortTermInstruments": 37925282,
+  "receivables": 59115844,
+  "inventories": 19355772,
+  "nonCurrentAssets": 195858112,
+  "ppe": 97211093,
+  "intangibles": 4274063,
+  "totalAssets": 391800038,
+  "currentLiabilities": 62903474,
+  "payables": 2733840,
+  "shortTermBorrowings": 1333255,
+  "currentPortionLTD": 3687416,
+  "debentures": 9649035,
+  "longTermBorrowings": 3458055,
+  "nonCurrentLiabilities": 19808983,
+  "totalLiabilities": 82712457,
+  "capitalStock": 3746602,
+  "retainedEarnings": 281506662,
+  "equityOwners": 308494939,
+  "nonControlling": 592642,
+  "totalEquity": 309087581,
+  "shortTermFinancialAssets": 38209906
+ },
+ "latestPrev": {
+  "currentAssets": 57139556,
+  "cash": 10814515,
+  "shortTermInstruments": 13325515,
+  "receivables": 14312462,
+  "inventories": 13156389,
+  "nonCurrentAssets": 91295474,
+  "ppe": 68145161,
+  "intangibles": 3953945,
+  "totalAssets": 148435030,
+  "currentLiabilities": 29769431,
+  "payables": 2270386,
+  "shortTermBorrowings": 2180195,
+  "currentPortionLTD": 7608912,
+  "debentures": 11024883,
+  "longTermBorrowings": 5769934,
+  "nonCurrentLiabilities": 18659320,
+  "totalLiabilities": 48428751,
+  "capitalStock": 3657652,
+  "retainedEarnings": 91690724,
+  "equityOwners": 99985504,
+  "nonControlling": 20775,
+  "totalEquity": 100006279,
+  "shortTermFinancialAssets": 3714376
+ },
+ "latestNote": "2025년 4분기부터 2026년 3분기까지 합계, 재무상태표는 2026년 9월 말. 분기 보고서는 감사가 아닌 검토를 받은 숫자입니다.",
+ "quarters": [
+  {
+   "label": "25.1분기",
+   "revenue": 17639141,
+   "operatingProfit": 7440504,
+   "netIncome": 8108195
+  },
+  {
+   "label": "25.2분기",
+   "revenue": 22231952,
+   "operatingProfit": 9212851,
+   "netIncome": 6996216
+  },
+  {
+   "label": "25.3분기",
+   "revenue": 24448929,
+   "operatingProfit": 11383390,
+   "netIncome": 12597538
+  },
+  {
+   "label": "25.4분기",
+   "revenue": 32826653,
+   "operatingProfit": 19169574,
+   "netIncome": 15245953
+  },
+  {
+   "label": "26.1분기",
+   "revenue": 52576287,
+   "operatingProfit": 37610283,
+   "netIncome": 40345909
+  },
+  {
+   "label": "26.2분기",
+   "revenue": 79318746,
+   "operatingProfit": 60542608,
+   "netIncome": 93922593
+  },
+  {
+   "label": "26.3분기",
+   "revenue": 104615483,
+   "operatingProfit": 83333818,
+   "netIncome": 39775593
+  }
+ ],
+ "segments": {
+  "title": "제품별 매출",
+  "names": {
+   "dram": "DRAM",
+   "nand": "NAND",
+   "other": "기타"
+  },
+  "rows": [
+   {
+    "label": "2020",
+    "dram": {
+     "revenue": 22536404,
+     "operatingProfit": null
+    },
+    "nand": {
+     "revenue": 7471242,
+     "operatingProfit": null
+    },
+    "other": {
+     "revenue": 1892772,
+     "operatingProfit": null
+    }
+   },
+   {
+    "label": "2021",
+    "dram": {
+     "revenue": 30599711,
+     "operatingProfit": null
+    },
+    "nand": {
+     "revenue": 10529447,
+     "operatingProfit": null
+    },
+    "other": {
+     "revenue": 1868634,
+     "operatingProfit": null
+    }
+   },
+   {
+    "label": "2022",
+    "dram": {
+     "revenue": 28168802,
+     "operatingProfit": null
+    },
+    "nand": {
+     "revenue": 14183923,
+     "operatingProfit": null
+    },
+    "other": {
+     "revenue": 2268843,
+     "operatingProfit": null
+    }
+   },
+   {
+    "label": "2023",
+    "dram": {
+     "revenue": 20768662,
+     "operatingProfit": null
+    },
+    "nand": {
+     "revenue": 9653061,
+     "operatingProfit": null
+    },
+    "other": {
+     "revenue": 2343996,
+     "operatingProfit": null
+    }
+   },
+   {
+    "label": "2024",
+    "dram": {
+     "revenue": 44731664,
+     "operatingProfit": null
+    },
+    "nand": {
+     "revenue": 19274112,
+     "operatingProfit": null
+    },
+    "other": {
+     "revenue": 2187184,
+     "operatingProfit": null
+    }
+   },
+   {
+    "label": "2025",
+    "dram": {
+     "revenue": 74904134,
+     "operatingProfit": null
+    },
+    "nand": {
+     "revenue": 20690084,
+     "operatingProfit": null
+    },
+    "other": {
+     "revenue": 1552457,
+     "operatingProfit": null
+    }
+   },
+   {
+    "label": "최근 4분기",
+    "dram": {
+     "revenue": 200529562,
+     "operatingProfit": null
+    },
+    "nand": {
+     "revenue": 67275773,
+     "operatingProfit": null
+    },
+    "other": {
+     "revenue": 1531834,
+     "operatingProfit": null
+    }
+   }
+  ],
+  "note": "보고 부문이 하나라 제품별 이익은 공시하지 않습니다."
+ },
+ "market": {
+  "price": 1178000,
+  "priceDate": "2026-12-24",
+  "prefPrice": null,
+  "common": 688861473,
+  "pref": 0,
+  "high52": 2987000,
+  "low52": 584000,
+  "postBalanceOutflow": 45273766,
+  "postBalanceNote": "2026년 3분기 배당 14.1조와 9월 말 이후 자사주 매입 31.2조",
+  "otherFinancial": 88748361,
+  "otherDebtLike": 27571406,
+  "dilutive": 568732,
+  "adjustNote": "장기투자자산과 관계기업 투자 88.7조를 더하고, 아직 내지 않은 법인세 27.6조를 뺐습니다. 주식 수는 자사주 매입과 소각을 반영한 12월 기준입니다."
+ },
+ "assumptions": {
+  "rf": 0.03642,
+  "beta": 1.72,
+  "mrp": 0.0481,
+  "kd": 0.04143,
+  "tax": 0.275,
+  "g": 0.02
+ },
+ "presets": {
+  "mrp": [
+   {
+    "label": "다모다란 4.81%",
+    "value": 0.0481
+   },
+   {
+    "label": "공인회계사회 설문 8.17%",
+    "value": 0.08167
+   }
+  ],
+  "beta": [
+   {
+    "label": "1년 1.72",
+    "value": 1.72
+   },
+   {
+    "label": "5년 월간 1.80",
+    "value": 1.8
+   }
+  ]
+ },
+ "peers": [
+  {
+   "name": "삼성전자",
+   "core": true,
+   "ref": true
+  },
+  {
+   "name": "마이크론",
+   "core": true,
+   "per": 6.95,
+   "pbr": 4.75,
+   "evEbitda": 4.84
+  },
+  {
+   "name": "TSMC",
+   "core": false,
+   "per": 21.75,
+   "pbr": 7.86,
+   "evEbitda": 14.42
+  }
+ ],
+ "peersNote": "SK하이닉스와 삼성전자는 이 페이지에서 직접 계산했고, 나머지는 StockAnalysis의 최근 12개월 기준(2026-12-24)입니다. 회사마다 결산 월과 회계기준이 다르고, 마이크론은 장중 가격입니다.",
+ "consensus": {
+  "date": "2026-12-24",
+  "source": "WiseReport 3개월 평균",
+  "rows": [
+   {
+    "year": "2026",
+    "revenue": 364236040,
+    "operatingProfit": 284775000
+   },
+   {
+    "year": "2027",
+    "revenue": 576469040,
+    "operatingProfit": 463084370
+   }
+  ]
+ },
+ "cautions": [
+  "순이익에 본업이 아닌 투자 손익이 크게 섞여 있습니다. 2026년 9개월 동안 투자자산 평가이익이 40.3조, 배당수익이 14.0조였고 3분기에는 반대로 평가손실이 22.9조였습니다. 그래서 PER과 ROE, 초과이익모형 값은 실제 영업력보다 좋아 보입니다.",
+  "장기투자자산 84.0조에는 키옥시아 관련 지분이 들어 있습니다. 키옥시아 주가가 9월 말 이후 절반가량 떨어져, 지금 가치는 장부금액보다 19조가량 작을 수 있습니다(직접 추정). 주당 약 2만 8천 원에 해당하며 계산에는 반영하지 않았습니다.",
+  "최근 4분기 영업현금흐름에는 배당금 수취 14.9조가 들어 있고 대부분 일회성입니다. 법인세도 2026년 9개월 동안 비용 51.0조 가운데 24.9조만 냈습니다.",
+  "2026년 7월 미국 예탁증서(ADR) 상장으로 새 주식 1,779만 주를 발행해 39.1조를 조달했습니다. 9월 말 현금과 주식 수에 이미 들어 있습니다.",
+  "하반기에 산 자사주의 일부는 임직원 보상용이라 다시 시장에 나올 수 있습니다.",
+  "2023년은 적자로 법인세비용이 음수라 실효세율을 쓸 수 없습니다. 이 해의 세후영업이익은 2026년 최고세율 27.5%를 대신 넣어 계산했습니다.",
+  "ROIC의 투하자본에는 아직 가동하지 않은 건설중인자산이 들어 있습니다. 수업 4주차 방식대로 빼면 ROIC는 더 높아집니다."
+ ],
+ "sources": [
+  {
+   "title": "SK하이닉스 2020년 사업보고서",
+   "url": "https://kind.krx.co.kr/external/2021/03/22/001051/20210322004359/11011.htm"
+  },
+  {
+   "title": "SK하이닉스 2021년 사업보고서",
+   "url": "https://kind.krx.co.kr/external/2022/03/22/000770/20220322003251/11011.htm"
+  },
+  {
+   "title": "SK하이닉스 2022년 사업보고서",
+   "url": "https://kind.krx.co.kr/external/2023/03/21/001502/20230321006605/11011.htm"
+  },
+  {
+   "title": "SK하이닉스 2023년 사업보고서",
+   "url": "https://kind.krx.co.kr/external/2024/03/19/000901/20240319003843/11011.htm"
+  },
+  {
+   "title": "SK하이닉스 2024년 사업보고서",
+   "url": "https://kind.krx.co.kr/external/2025/03/19/000711/20250319003248/11011.htm"
+  },
+  {
+   "title": "SK하이닉스 2025년 사업보고서",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000635"
+  },
+  {
+   "title": "SK하이닉스 2026년 3분기 분기보고서",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001715"
+  },
+  {
+   "title": "SK하이닉스 2025년 3분기 분기보고서",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251114001805"
+  },
+  {
+   "title": "2차 자기주식 취득 완료 보도",
+   "url": "https://dealsite.co.kr/articles/174924"
+  },
+  {
+   "title": "키옥시아 전환사채 보도, 2026-11-03",
+   "url": "https://dealsite.co.kr/articles/171881"
+  },
+  {
+   "title": "종가 1,178,000원, 2026-12-24",
+   "url": "https://query1.finance.yahoo.com/v8/finance/chart/000660.KS?range=10d&interval=1d"
+  },
+  {
+   "title": "국고채 10년 3.642%, 2026-12-24",
+   "url": "https://www.specialtimes.co.kr/news/articleView.html?idxno=502265"
+  },
+  {
+   "title": "회사채 AA- 3년 4.143%, 2026-12-24",
+   "url": "http://www.dailypop.kr/news/articleView.html?idxno=106282"
+  },
+  {
+   "title": "52주 베타 1.72, WiseReport",
+   "url": "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=000660"
+  },
+  {
+   "title": "한국 주식위험프리미엄 4.81%, 다모다란 2026년 7월",
+   "url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctrypremJuly26.xlsx"
+  },
+  {
+   "title": "시장위험프리미엄 설문 8.167%, 한국공인회계사회 2026년",
+   "url": "https://www.taxtimes.co.kr/news/article.html?no=275329"
+  },
+  {
+   "title": "법인세 최고세율 27.5%(지방세 포함), 2026년",
+   "url": "https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=4653"
+  },
+  {
+   "title": "증권사 전망 평균, WiseReport",
+   "url": "https://navercomp.wisereport.co.kr/v2/company/c1050001.aspx?cmp_cd=000660"
+  },
+  {
+   "title": "마이크론 배수, StockAnalysis",
+   "url": "https://stockanalysis.com/stocks/mu/statistics/"
+  },
+  {
+   "title": "TSMC 배수, StockAnalysis",
+   "url": "https://stockanalysis.com/quote/tpe/2330/statistics/"
+  }
+ ]
+}
