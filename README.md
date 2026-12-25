@@ -7,6 +7,10 @@
 
 ## 시작하기
 
+**[바로 열기](https://sbkim-01.github.io/company-analyzer/)** (휴대폰에서도 됩니다)
+
+인터넷 없이 쓰려면 파일을 내려받습니다.
+
 1. [dist/index.html](dist/index.html)을 내려받습니다. (파일 화면 오른쪽 위 **Download raw file**)
 2. 더블클릭하면 브라우저에서 열립니다.
 
