@@ -82,11 +82,11 @@ export function ratios(y, p, statutory) {
 export function checkIdentities(y, tolerance = 2) {
   const rules = [
     ['자산총계 = 부채총계 + 자본총계', y.totalAssets, add(y.totalLiabilities, y.totalEquity)],
-    ['자산총계 = 유동자산 + 비유동자산', y.totalAssets, add(y.currentAssets, y.nonCurrentAssets)],
-    ['부채총계 = 유동부채 + 비유동부채', y.totalLiabilities, add(y.currentLiabilities, y.nonCurrentLiabilities)],
+    ['자산총계 = 유동자산 + 비유동자산', y.totalAssets, add(y.currentAssets, y.nonCurrentAssets, orZero(y.heldAssets))],
+    ['부채총계 = 유동부채 + 비유동부채', y.totalLiabilities, add(y.currentLiabilities, y.nonCurrentLiabilities, orZero(y.heldLiabilities))],
     ['매출총이익 = 매출액 − 매출원가', y.grossProfit, sub(y.revenue, y.cogs)],
-    ['영업이익 = 매출총이익 − 판관비', y.operatingProfit, sub(y.grossProfit, y.sga)],
-    ['당기순이익 = 세전이익 − 법인세', y.netIncome, sub(y.pretaxIncome, y.incomeTax)],
+    ['영업이익 = 매출총이익 − 판관비', y.operatingProfit, add(sub(y.grossProfit, y.sga), orZero(y.otherOperating))],
+    ['당기순이익 = 세전이익 − 법인세', y.netIncome, add(sub(y.pretaxIncome, y.incomeTax), orZero(y.discontinued))],
   ];
   return rules.map(([name, a, b]) => ({ name, status: has(a, b) ? (Math.abs(a - b) <= tolerance ? 'ok' : 'bad') : 'unknown', gap: sub(a, b) }));
 }

@@ -10,6 +10,7 @@ export const times = (v, d = 2) => (isNum(v) ? `${num(v, d)}배` : DASH);
 export const won = (v) => (isNum(v) ? `${num(v)}원` : DASH);
 /** 백만원 → 조·억 원 */
 export const jo = (v, d = 1) => {
+  if (d === 0 && Math.abs(v) >= 1e6 && Math.abs(v) < 1e7) d = 1; // 10조 미만은 반올림하면 차이가 사라져 소수 한 자리를 남긴다
   if (!isNum(v)) return DASH;
   if (Math.abs(v) >= 1e6) return `${num(v / 1e6, d)}조`;
   return `${num(v / 100)}억`;

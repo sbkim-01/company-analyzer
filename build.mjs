@@ -1,5 +1,5 @@
 // src의 모듈·스타일·데이터를 dist/index.html 한 파일로 묶는다. (더블클릭으로 열 수 있게 외부 의존성 없음)
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -16,7 +16,9 @@ const strip = (code) => code
 const js = MODULES.map((m) => `// ---- ${m}\n${strip(read(m))}`).join('\n');
 if (/^\s*(import|export)\s/m.test(js)) throw new Error('걷어내지 못한 import/export가 남아 있습니다.');
 new vm.Script(`{const BUILTIN=[];${js}\n}`, { filename: 'bundle.js' }); // 이름 충돌 같은 문법 오류면 여기서 멈춘다
-const COMPANIES = ['data/samsung.json', 'data/hynix.json']; // 첫 회사가 처음 열 때 보이는 회사
+// 첫 회사가 처음 열 때 보이는 회사. data/dart에는 tools/add.mjs로 불러온 회사가 쌓인다.
+const added = existsSync(join(root, 'data/dart')) ? readdirSync(join(root, 'data/dart')).filter((f) => f.endsWith('.json')).sort().map((f) => `data/dart/${f}`) : [];
+const COMPANIES = ['data/samsung.json', 'data/hynix.json', ...added];
 const data = JSON.stringify(COMPANIES.map((p) => JSON.parse(read(p)))).replace(/</g, '\\u003c');
 
 const html = read('src/index.html')
@@ -25,4 +27,4 @@ const html = read('src/index.html')
   .replace('/*__JS__*/', () => js.replace(/<\/script/gi, '<\\/script'));
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist/index.html'), html);
-console.log(`dist/index.html ${(Buffer.byteLength(html) / 1024).toFixed(0)}KB`);
+console.log(`dist/index.html ${(Buffer.byteLength(html) / 1024).toFixed(0)}KB, 회사 ${COMPANIES.length}곳`);

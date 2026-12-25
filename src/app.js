@@ -63,7 +63,7 @@ function renderTop() {
   const price = m.c.market.price;
   $('#top').replaceChildren(
     h('div', { class: 'tools' }, h('b', {}, `${c.name}${c.ticker ? ` ${c.ticker}` : ''}`),
-      h('span', { class: 'small' }, `${m.last.label} 기준${c.market.priceDate ? `, 주가 ${c.market.priceDate} 종가` : isNum(c.market.price) ? ', 직접 입력한 주가' : ''}`),
+      h('span', { class: 'small' }, `${m.last.label} 기준${c.market.priceDate ? `, 주가 ${c.market.priceDate} 종가` : isNum(c.market.price) ? ', 직접 입력한 주가' : ''}${c.auto ? ', DART 자동 수집' : ''}`),
       names().length > 1 ? h('select', { id: 'pick', 'aria-label': '회사 고르기', onchange: (e) => { store.current = e.target.value; save(); start(); } }, names().map((n) => h('option', { value: n, selected: n === store.current }, n))) : null,
       h('button', { type: 'button', onclick: () => { const d = $('#edit details'); d.open = true; $('#edit').scrollIntoView(); } }, '숫자 고치기·다른 회사')),
     h('div', { class: 'hero' },
@@ -71,7 +71,7 @@ function renderTop() {
         gap == null ? h('p', {}, '주가와 재무 숫자를 모두 넣으면 주가에 담긴 이익률을 거꾸로 계산해 보여 줍니다.')
           : h('p', {}, `${m.last.label} 평균에서 출발해 ${YEARS}년 뒤 이익률을 거꾸로 풀었습니다. 매출은 지금 수준에 머문다고 봤습니다. 과거 ${a.n}년 평균은 ${pct(a.margin[0])}입니다.`,
             isNum(imDown) && a.yearRevenue < a.baseRevenue ? ` 매출까지 ${yr(m.annual.at(-1).label)} 수준으로 줄면 답은 ${pct(imDown, 0)}가 됩니다.` : '',
-            isNum(imAlt) ? ` 시장위험프리미엄을 ${pct(alt.value, 2)}로 바꾸면 답이 ${pct(imAlt, 0)}로 달라질 만큼 가정에 민감합니다.` : ''),
+            isNum(imAlt) && Math.abs(imAlt - im) >= 0.015 ? ` 시장위험프리미엄을 ${pct(alt.value, 2)}로 바꾸면 답이 ${pct(imAlt, 0)}로 달라질 만큼 가정에 민감합니다.` : ''),
         facts([['주가', won(price), isNum(c.market.high52) ? `52주 ${num(c.market.low52)}~${num(c.market.high52)}원` : null], ['시가총액', jo(m.mult.marketCap, 0), c.market.pref > 0 ? '자기주식 제외, 우선주 포함' : '자기주식 제외'],
           ['PER', times(m.mult.per, 1), `주당순이익 ${won(m.eps)}`], ['영업이익', jo(m.last.y.operatingProfit, 0), m.last.label]])),
       chart({ title: '영업이익률과 주가에 담긴 이익률', kind: 'bar', cats: labels(), labels: 'all', height: 470, fmt: (v) => pct(v), axis: pctAxis,
@@ -143,7 +143,7 @@ function secSafety() {
 
 function secActivity() {
   const r = model.last.r, valid = model.periods.filter((p) => isNum(p.r.ccc)), q = valid.at(-2);
-  const lead = isNum(r.ccc) ? `재고를 사서 현금으로 돌아오기까지 ${num(r.ccc, 0)}일 걸립니다.${q ? ` ${yr(q.label)}${Math.abs(r.ccc - q.r.ccc) < 0.5 ? '과 거의 같습니다' : `보다 ${num(Math.abs(r.ccc - q.r.ccc), 0)}일 ${r.ccc > q.r.ccc ? '길어졌습니다' : '짧아졌습니다'}`}.` : ''}` : '두 해 이상의 재고·매출채권·매입채무가 필요합니다.';
+  const lead = isNum(r.ccc) ? `재고를 사서 현금으로 돌아오기까지 ${num(r.ccc, 0)}일 걸립니다.${q ? ` ${yr(q.label)}${Math.abs(r.ccc - q.r.ccc) < 0.5 ? '과 거의 같습니다' : `보다 ${num(Math.abs(r.ccc - q.r.ccc), 0)}일 ${r.ccc > q.r.ccc ? '길어졌습니다' : '짧아졌습니다'}`}.` : ''}` : isNum(model.last.y.revenue) && !isNum(model.last.y.cogs) ? '이 회사 자료에는 매출원가가 따로 없어 재고와 매입채무 기간, 현금전환주기는 계산하지 않습니다.' : '두 해 이상의 재고·매출채권·매입채무가 필요합니다.';
   return section('activity', '활동성', lead, h('div', { class: 'grid' },
     chart({ title: '현금전환주기 구성', note: '일. 재고기간 + 채권 회수기간 − 매입채무 기간', kind: 'line', zero: true, cats: labels(), fmt: (v) => `${num(v, 0)}일`, axis: (v) => num(v), series: [series('재고 보유', S1, (p) => p.r.dio), series('매출채권 회수', S2, (p) => p.r.dso), series('매입채무 지급', S3, (p) => p.r.dpo)] }),
     h('div', {}, h('h3', {}, '회전율과 현금전환주기'), ratioTable([['현금전환주기', 'ccc', (v) => (isNum(v) ? `${num(v, 0)}일` : DASH)], ['재고자산회전율', 'inventoryTurnover', (v) => times(v, 1)], ['매출채권회전율', 'receivableTurnover', (v) => times(v, 1)], ['유형자산회전율', 'ppeTurnover', (v) => times(v, 1)], ['총자산회전율', 'assetTurnover', times]], 5),
@@ -159,7 +159,7 @@ function secCash() {
 }
 
 function secBreakeven() {
-  const y = model.last.y, out = h('div', { 'aria-live': 'polite' }), cost = isNum(y.cogs) && isNum(y.sga) ? y.cogs + y.sga : null;
+  const y = model.last.y, out = h('div', { 'aria-live': 'polite' }), cost = isNum(y.cogs) && isNum(y.sga) ? y.cogs + y.sga : isNum(y.revenue) && isNum(y.operatingProfit) ? y.revenue - y.operatingProfit : null;
   const label = h('output', { for: 'fixed' }, '');
   const draw = () => {
     label.textContent = pct(fixedShare, 0);
@@ -168,7 +168,7 @@ function secBreakeven() {
       h('div', { class: 'lead' }, h('span', {}, '손익분기 매출'), h('b', {}, jo(b.bep, 0)), h('small', {}, `공헌이익률 ${pct(b.cmr)}`)),
       h('div', {}, h('span', {}, '안전한계'), h('b', {}, pct(b.safety, 0)), h('small', {}, b.safety >= 0 ? '매출이 이만큼 줄어야 영업이익이 0' : '이미 손익분기 매출에 못 미칩니다')),
       h('div', {}, h('span', {}, '영업레버리지도'), h('b', {}, times(b.dol)), h('small', {}, isNum(b.dol) ? `매출이 10% 줄면 영업이익은 ${num(b.dol * 10, 0)}% 감소` : '영업적자라 정의되지 않음'))),
-    h('p', { class: 'small note' }, `재무레버리지도 ${times(b.dfl)}, 결합레버리지도 ${times(b.dcl)}. 가격과 단위당 변동비가 그대로라는 단기 가정입니다. 반도체처럼 가격이 크게 움직이는 업종은 실제 이익이 이보다 훨씬 크게 흔들립니다.`)) : h('p', { class: 'err' }, '매출·매출원가·판관비가 필요합니다.'));
+    h('p', { class: 'small note' }, `재무레버리지도 ${times(b.dfl)}, 결합레버리지도 ${times(b.dcl)}. 가격과 단위당 변동비가 그대로라는 단기 가정입니다. 반도체처럼 가격이 크게 움직이는 업종은 실제 이익이 이보다 훨씬 크게 흔들립니다.`)) : h('p', { class: 'err' }, '매출과 영업이익이 필요합니다.'));
   };
   const range = h('input', { type: 'range', id: 'fixed', min: 10, max: 90, step: 5, value: fixedShare * 100, oninput: (e) => { fixedShare = +e.target.value / 100; draw(); } });
   draw();
@@ -211,10 +211,10 @@ function secValue() {
     const ws = [-0.02, -0.01, 0, 0.01, 0.02].map((d) => cc.wacc + d), ms = [-0.1, -0.05, 0, 0.05, 0.1].map((d) => inputs.margin + d);
     const heat = h('div', {}, h('h3', {}, '할인율(세로)과 5년 뒤 이익률(가로)에 따른 주당 가치'), h('p', { class: 'small' }, '원. 파란 칸은 현재 주가보다 높고 붉은 칸은 낮습니다. 테두리는 지금 가정입니다.'),
       h('div', { class: 'scroll' }, h('table', { class: 'num heat' }, h('thead', {}, h('tr', {}, h('th', {}, '할인율'), ms.map((x) => h('th', { scope: 'col', style: 'text-align:center' }, pct(x))))),
-        h('tbody', {}, ws.map((w, i) => h('tr', {}, h('th', { scope: 'row' }, pct(w)), ms.map((x, j) => { const c = valueWith(m, inputs, { wacc: w, margin: x }); return h('td', { class: `${isNum(price) && isNum(c.perShare) ? (c.perShare >= price ? 'up' : 'down') : ''} ${i === 2 && j === 2 ? 'on' : ''}` }, isNum(c.perShare) ? num(Math.round(c.perShare / 1000) * 1000) : '불가'); })))))));
+        h('tbody', {}, ws.map((w, i) => h('tr', {}, h('th', { scope: 'row' }, pct(w)), ms.map((x, j) => { const c = valueWith(m, inputs, { wacc: w, margin: x }); return h('td', { class: `${isNum(price) && isNum(c.perShare) ? (c.perShare >= price ? 'up' : 'down') : ''} ${i === 2 && j === 2 ? 'on' : ''}` }, isNum(c.perShare) ? (c.perShare > 0 ? num(c.perShare >= 1e5 ? Math.round(c.perShare / 1000) * 1000 : Math.round(c.perShare / 100) * 100) : '0 아래') : '불가'); })))))));
     top.replaceChildren(
       h('div', { class: 'result' },
-        h('div', { class: 'lead' }, h('span', {}, '계산한 주당 가치'), h('b', {}, won(Math.round(v.perShare / 100) * 100)), h('small', {}, isNum(gap) ? `현재 주가 ${won(price)}과 ${signedPct(gap, 0)} 차이` : '주가를 넣으면 비교합니다')),
+        h('div', { class: 'lead' }, h('span', {}, '계산한 주당 가치'), h('b', {}, v.perShare > 0 ? won(Math.round(v.perShare / 100) * 100) : '0원 아래'), h('small', {}, v.perShare <= 0 ? '이 가정에서는 사업가치가 갚을 돈보다 작습니다' : isNum(gap) ? `현재 주가 ${won(price)}과 ${signedPct(gap, 0)} 차이` : '주가를 넣으면 비교합니다')),
         h('div', {}, h('span', {}, '할인율 (WACC)'), h('b', {}, pct(cc.wacc)), h('small', {}, `자기자본비용 ${pct(cc.ke)} = ${pct(inputs.rf, 2)} + ${num(inputs.beta, 2)} × ${pct(inputs.mrp, 2)}`)),
         h('div', {}, h('span', {}, '주가에 담긴 이익률'), h('b', {}, isNum(im) ? pct(im) : '범위 밖'), h('small', {}, '나머지 가정을 그대로 둘 때 주가와 같아지는 5년 뒤 영업이익률'))));
     out.replaceChildren(...[heat, rangeChart(m),
@@ -241,14 +241,14 @@ function rangeChart(m) {
   const at = (k) => valueWith(m, { ...inputs, ...scenario(m, k) }).perShare, dc = [at('down'), at('keep')], ri = [3, 9].map((n) => rimWith(m, inputs, n)?.perShare);
   const core = peersOf(m.c).filter((p) => p.core && isNum(p.per)).map((p) => p.per * m.eps), mk = m.c.market;
   const rows = [['할인현금흐름', '과거로 복귀 ~ 현재 유지', dc], ['초과이익모형', '초과이익이 3년 ~ 9년에 걸쳐 소멸', ri], ['동종업계 PER', '같은 업종 비교 기업의 PER 적용', core.length ? [Math.min(...core), Math.max(...core)] : []], ['52주 주가 범위', '장중 최저 ~ 최고', [mk.low52, mk.high52]]]
-    .filter(([, , v]) => v.length === 2 && v.every(isNum)).map(([a, b, v]) => [a, b, [Math.min(...v), Math.max(...v)]]);
+    .filter(([, , v]) => v.length === 2 && v.every(isNum)).map(([a, b, v]) => [a, b, [Math.max(0, Math.min(...v)), Math.max(...v)]]).filter(([, , v]) => v[1] > 0); // 0원 아래는 0에서 자른다
   if (!rows.length) return null;
   const max = Math.max(...rows.map((r) => r[2][1]), mk.price || 0) * 1.12, lo = Math.min(0, ...rows.map((r) => r[2][0])), X = (v) => ((v - lo) / (max - lo)) * 100;
   const roe = m.last.r.roe, hot = roe > 0.5 ? h('p', { class: 'small note' }, `초과이익모형은 최근 ROE ${pct(roe, 0)}에서 출발합니다. ROE가 이렇게 높으면 값이 크게 부풀 수 있으니 참고만 하세요.`) : null;
   return h('div', {}, h('h3', {}, '방법별 주당 가치 범위'), h('p', { class: 'small', style: 'margin-bottom:12px' }, `원. 세로선은 현재 주가 ${num(mk.price)}원입니다.`),
     h('div', { class: 'range' }, rows.map(([a, b, v], i) => h('div', { class: `row ${i === rows.length - 1 ? 'last' : ''}` }, h('div', {}, h('b', {}, a), h('small', { style: 'display:block' }, b)),
       h('div', { class: 'track', tabindex: 0, 'aria-label': `${a} ${num(v[0])}원에서 ${num(v[1])}원`, onpointermove: (e) => showTip(e.clientX, e.clientY, a, [{ name: '낮은 값', value: won(v[0]) }, { name: '높은 값', value: won(v[1]) }]), onpointerleave: hideTip },
-        h('span', { class: 'span', style: `left:${X(v[0])}%;width:${X(v[1]) - X(v[0])}%` }), h('span', { class: 'lab', style: X(v[0]) > 55 ? `right:${100 - X(v[1])}%` : `left:${X(v[0])}%` }, `${num(Math.round(v[0] / 1000) / 10, 1)}만 ~ ${num(Math.round(v[1] / 1000) / 10, 1)}만`), isNum(mk.price) ? h('span', { class: 'px', style: `left:${X(mk.price)}%` }) : null)))), hot);
+        h('span', { class: 'span', style: `left:${X(v[0])}%;width:${X(v[1]) - X(v[0])}%` }), h('span', { class: 'lab', style: X(v[0]) > 55 ? `right:${100 - X(v[1])}%` : `left:${X(v[0])}%` }, `${v[0] > 0 ? `${num(Math.round(v[0] / 1000) / 10, 1)}만` : '0 이하'} ~ ${num(Math.round(v[1] / 1000) / 10, 1)}만`), isNum(mk.price) ? h('span', { class: 'px', style: `left:${X(mk.price)}%` }) : null)))), hot);
 }
 
 function peersBlock() {
@@ -290,8 +290,8 @@ function secCompare() {
 
 // ---------- 자료 편집 ----------
 const GROUPS = [
-  ['손익계산서', { revenue: '매출액', cogs: '매출원가', grossProfit: '매출총이익', sga: '판매비와관리비', rnd: '연구개발비(판관비 안)', operatingProfit: '영업이익', interestIncome: '이자수익', interestExpense: '이자비용', pretaxIncome: '세전이익', incomeTax: '법인세비용', netIncome: '당기순이익', netIncomeOwners: '지배기업 순이익' }],
-  ['재무상태표', { currentAssets: '유동자산', cash: '현금및현금성자산', shortTermInstruments: '단기금융상품', shortTermFinancialAssets: '기타 단기금융자산', receivables: '매출채권', inventories: '재고자산', nonCurrentAssets: '비유동자산', ppe: '유형자산', intangibles: '무형자산', totalAssets: '자산총계', currentLiabilities: '유동부채', payables: '매입채무', shortTermBorrowings: '단기차입금', currentPortionLTD: '유동성장기부채', debentures: '사채', longTermBorrowings: '장기차입금', nonCurrentLiabilities: '비유동부채', totalLiabilities: '부채총계', capitalStock: '자본금', retainedEarnings: '이익잉여금', equityOwners: '지배기업 지분', nonControlling: '비지배지분', totalEquity: '자본총계' }],
+  ['손익계산서', { revenue: '매출액', cogs: '매출원가', grossProfit: '매출총이익', sga: '판매비와관리비', rnd: '연구개발비(판관비 안)', otherOperating: '그 밖의 영업손익', operatingProfit: '영업이익', interestIncome: '이자수익', interestExpense: '이자비용', pretaxIncome: '세전이익', incomeTax: '법인세비용', discontinued: '중단사업 손익', netIncome: '당기순이익', netIncomeOwners: '지배기업 순이익' }],
+  ['재무상태표', { currentAssets: '유동자산', cash: '현금및현금성자산', shortTermInstruments: '단기금융상품', shortTermFinancialAssets: '기타 단기금융자산', receivables: '매출채권', inventories: '재고자산', nonCurrentAssets: '비유동자산', ppe: '유형자산', intangibles: '무형자산', heldAssets: '매각예정자산(위 두 합계 밖)', totalAssets: '자산총계', currentLiabilities: '유동부채', payables: '매입채무', shortTermBorrowings: '단기차입금', currentPortionLTD: '유동성장기부채', debentures: '사채', longTermBorrowings: '장기차입금', nonCurrentLiabilities: '비유동부채', heldLiabilities: '매각예정부채(위 두 합계 밖)', totalLiabilities: '부채총계', capitalStock: '자본금', retainedEarnings: '이익잉여금', equityOwners: '지배기업 지분', nonControlling: '비지배지분', totalEquity: '자본총계' }],
   ['현금흐름표 (지출은 양수로)', { cfo: '영업활동현금흐름', cfi: '투자활동현금흐름', cff: '재무활동현금흐름', capex: '유형자산 취득', capexIntangible: '무형자산 취득', depreciation: '감가상각비', amortisation: '무형자산상각비', dividendsPaid: '배당금 지급', buybacks: '자기주식 취득', interestPaid: '이자 지급', interestReceived: '이자 수취', dividendsReceived: '배당금 수취' }],
 ];
 const MARKET = { price: '주가(원)', prefPrice: '우선주 주가(원)', common: '보통주 수(자기주식 제외)', pref: '우선주 수', high52: '52주 최고(원)', low52: '52주 최저(원)', postBalanceOutflow: '결산일 뒤 확정 지출(백만원)', otherFinancial: '장기 금융자산(백만원)', otherDebtLike: '미납 법인세 등(백만원)', dilutive: '임직원에게 줄 주식 수' };
